@@ -69,6 +69,10 @@ jobs:
           plist="$app/Info.plist"
           /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BUILD_NUMBER" "$plist"
           test -f "$app/main.jsbundle"
+          # The lock screen countdown gets the same build number as the app.
+          widget="$app/PlugIns/StudyActivityWidget.appex/Info.plist"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BUILD_NUMBER" "$widget"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' -c 'Print :CFBundleShortVersionString' "$widget"
           /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' -c 'Print :CFBundleVersion' -c 'Print :MinimumOSVersion' "$plist"
           mkdir Payload
           cp -R "$app" Payload/

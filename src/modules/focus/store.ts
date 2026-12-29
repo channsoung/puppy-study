@@ -18,6 +18,7 @@ import { useProgressStore } from '@/modules/rewards/store';
 import { playSound } from '@/modules/sound/sounds';
 import { useAppStore } from '@/modules/settings/store';
 
+import { syncLiveActivity } from './liveActivity';
 import { askToNotify, syncEndNotification } from './notifications';
 import { catchUp, finishSession, isActive, pauseSession, resumeSession, startSession, toLocalDate, type Session } from './session';
 
@@ -59,9 +60,12 @@ const getReward = async (db: Database, session: Session | null) =>
   session && !isActive(session) && session.creditedMinutes > 0 ? getSessionReward(db, session) : null;
 
 export const useFocusStore = create<FocusState>((set, get) => {
-  const notify = (session: Session | null) => {
+  /** Updates what the device shows outside the app. */
+  const notify = async (session: Session | null) => {
     const { notificationsEnabled, soundEnabled } = useAppStore.getState().settings;
-    return syncEndNotification(notificationsEnabled ? session : null, soundEnabled);
+    const subject = get().subjects.find(({ id }) => id === session?.subjectId);
+    await syncLiveActivity(session, subject?.name ?? 'Study time');
+    await syncEndNotification(notificationsEnabled ? session : null, soundEnabled);
   };
 
   const attempt = (task: () => Promise<void>) =>
