@@ -1,30 +1,10 @@
-import { DatabaseSync } from 'node:sqlite';
-
 import { migrate } from './migrate';
 import { migrations } from './migrations';
 import { finishOnboarding, getProfile, savePuppyName } from './repositories/profile';
+import { getOpenSession, getSubjects } from './repositories/sessions';
 import { getSettings, saveSettings } from './repositories/settings';
+import { createTestDatabase } from './testDatabase';
 import type { Database } from './types';
-
-function createTestDatabase(): Database {
-  const sqlite = new DatabaseSync(':memory:');
-  return {
-    execAsync: async (sql) => sqlite.exec(sql),
-    runAsync: async (sql, params) => sqlite.prepare(sql).run(...params),
-    getFirstAsync: async <T>(sql: string, params: (string | number | null)[]) =>
-      (sqlite.prepare(sql).get(...params) as T | undefined) ?? null,
-    withTransactionAsync: async (task) => {
-      sqlite.exec('BEGIN');
-      try {
-        await task();
-        sqlite.exec('COMMIT');
-      } catch (error) {
-        sqlite.exec('ROLLBACK');
-        throw error;
-      }
-    },
-  };
-}
 
 const version = async (db: Database) =>
   (await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version', []))?.user_version;
@@ -90,4 +70,18 @@ test('the puppy name is saved, and onboarding keeps its first date', async () =>
 
   expect(await getProfile(db)).toMatchObject({ puppyName: 'Biscuit', onboardedAt: '2027-01-01T08:00:00.000Z' });
   await expect(savePuppyName(db, '')).rejects.toThrow();
+});
+
+test('updating a Phase 1 install keeps the puppy and adds the timer', async () => {
+  const db = createTestDatabase();
+  await migrate(db, migrations.slice(0, 1));
+  await savePuppyName(db, 'Biscuit');
+  await saveSettings(db, { soundEnabled: true, reducedMotion: true });
+
+  await migrate(db);
+
+  expect((await getProfile(db)).puppyName).toBe('Biscuit');
+  expect(await getSettings(db)).toEqual({ soundEnabled: true, reducedMotion: true });
+  expect(await getSubjects(db)).toHaveLength(5);
+  expect(await getOpenSession(db)).toBeNull();
 });

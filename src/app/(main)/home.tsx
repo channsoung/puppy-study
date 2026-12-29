@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
@@ -10,13 +10,15 @@ import { SettingsPanel } from '@/modules/settings/components/SettingsPanel';
 import { colors, radius } from '@/theme';
 
 const GREETING = "Hi! I'm happy to see you.";
+const SHORT_SESSION = 'Thanks for sitting with me!';
 const PET_LINES = ['That tickles!', 'Best ear scratch ever.', 'I saved you a spot.', 'Can we read about foxes?'];
 const SPEECH_MS = 3600;
 
 export default function HomeScreen() {
   const router = useRouter();
+  const { from } = useLocalSearchParams<{ from?: string }>();
   const { portrait, content } = useLayout();
-  const [speech, setSpeech] = useState(GREETING);
+  const [speech, setSpeech] = useState(from === 'short-session' ? SHORT_SESSION : GREETING);
   const [showSettings, setShowSettings] = useState(false);
   const pets = useRef(0);
   const hush = useRef<ReturnType<typeof setTimeout> | null>(null);

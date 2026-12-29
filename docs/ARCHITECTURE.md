@@ -26,6 +26,8 @@ One Expo SDK 58 app in TypeScript. There is no backend.
 | Each moving part is its own SVG inside an `Animated.View` | Avoids animating transforms on SVG groups, which was the main technical risk |
 | The room is one fixed drawing, and each screen shows part of it | Furniture keeps its place on every iPad size |
 | One saved position per item. Portrait moves it inward in proportion | Nothing is cut off, and there is only one layout to save |
+| The timer is calculated from saved times (`src/modules/focus/session.ts`) | It stays right when the iPad is locked or the app is closed |
+| Notifications are local only, with the push permission removed | A free Apple account cannot sign an app that has the push permission |
 | npm instead of pnpm | One app, and npm comes with Node |
 | Expo SDK 58 | Latest stable release when the project began |
 | Unsigned IPA from GitHub Actions | No Mac or paid Apple account. SideStore signs it |

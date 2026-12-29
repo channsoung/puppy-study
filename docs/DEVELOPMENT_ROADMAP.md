@@ -8,7 +8,7 @@ owner's approval before the next begins.
 | --- | --- | --- |
 | 0 | Foundation | Built. iPad checks waiting |
 | 1 | Coco and the room | Built. iPad checks and art approval waiting |
-| 2 | Focus timer | Not started |
+| 2 | Focus timer | Built. iPad checks waiting |
 | 3 | Rewards and progress | Not started |
 | 4 | Room customization | Not started |
 | 5 | Tasks, Parent Zone, and backup | Not started |
@@ -33,3 +33,13 @@ owner's approval before the next begins.
 - [ ] Settings > See every pose: the owner approves how Coco looks and moves.
 
 Before release, remove "See every pose" from Settings.
+
+## Phase 2 checks on the iPad
+
+- [ ] The countdown is right after locking the iPad for a few minutes.
+- [ ] The countdown is right after swiping the app closed and opening it again.
+- [ ] A session that ends while the app is closed shows its result once.
+- [ ] Allowing notifications gives one message when time is up. Pausing or
+      finishing early cancels it.
+- [ ] The timer works the same when notifications are not allowed.
+- [ ] The screen stays on while the timer runs.

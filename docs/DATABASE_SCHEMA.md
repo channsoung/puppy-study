@@ -10,6 +10,22 @@ SQLite file: `puppy-study.db`. The schema version is stored in
 | `app_profile` (one row) | `id`, `puppy_name`, `onboarded_at`, `created_at` |
 | `app_settings` (one row) | `id`, `sound_enabled`, `reduced_motion`, `updated_at` |
 
+## Version 2
+
+| Table | Columns |
+| --- | --- |
+| `study_subjects` | `id`, `name`, `color`, `icon`, `sort_order`, `archived_at` |
+| `study_sessions` | `id`, `subject_id`, `status`, `target_seconds`, `accumulated_seconds`, `started_at`, `last_resumed_at`, `ended_at`, `local_date`, `credited_minutes`, `acknowledged_at` |
+
+- `status` is `running`, `paused`, `completed`, `finished_early`, or
+  `discarded` (under one minute).
+- A unique index allows only one running or paused session.
+- `accumulated_seconds` is the focused time before the current running stretch,
+  which began at `last_resumed_at`.
+- `local_date` is the calendar day the session started.
+- `acknowledged_at` is empty until the child closes the result. Until then, the
+  app shows the result again when it opens.
+
 Later phases add the other tables in section 12 of the
 [master brief](../puppy-study-claude-master-brief.md).
 

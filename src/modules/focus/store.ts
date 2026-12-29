@@ -1,0 +1,121 @@
+import { create } from 'zustand';
+
+import { getDatabase } from '@/database/client';
+import {
+  acknowledgeSessions,
+  getOpenSession,
+  getSubjects,
+  insertSession,
+  updateActiveSession,
+  type Subject,
+} from '@/database/repositories/sessions';
+import { useAppStore } from '@/modules/settings/store';
+
+import { askToNotify, syncEndNotification } from './notifications';
+import { catchUp, finishSession, isActive, pauseSession, resumeSession, startSession, type Session } from './session';
+
+interface FocusState {
+  status: 'loading' | 'ready' | 'error';
+  subjects: Subject[];
+  /** In progress, or ended with a result the child has not closed yet. */
+  session: Session | null;
+  load: () => Promise<void>;
+  /** These return false when the change could not be saved. */
+  start: (subjectId: string, minutes: number) => Promise<boolean>;
+  pause: () => Promise<boolean>;
+  resume: () => Promise<boolean>;
+  finish: () => Promise<boolean>;
+  /** Completes the session if its time is up. Safe to call at any time. */
+  checkTime: () => Promise<boolean>;
+  closeResult: () => Promise<boolean>;
+}
+
+/** Runs changes one after another, so a quick double tap cannot mix two of them. */
+let queue: Promise<unknown> = Promise.resolve();
+function inOrder<T>(task: () => Promise<T>): Promise<T> {
+  const result = queue.then(task);
+  queue = result.catch(() => undefined);
+  return result;
+}
+
+export const useFocusStore = create<FocusState>((set, get) => {
+  const notify = (session: Session | null) =>
+    syncEndNotification(session, useAppStore.getState().settings.soundEnabled);
+
+  const attempt = (task: () => Promise<void>) =>
+    inOrder(async () => {
+      try {
+        await task();
+        return true;
+      } catch (error) {
+        console.error('Could not save the study session', error);
+        return false;
+      }
+    });
+
+  /** Applies a timer rule, saves it, then shows it. */
+  const change = (rule: (session: Session, now: number) => Session) =>
+    attempt(async () => {
+      const current = get().session;
+      if (!current || !isActive(current)) return;
+      const next = rule(catchUp(current, Date.now()), Date.now());
+      if (next === current) return;
+
+      const db = await getDatabase();
+      const saved = await updateActiveSession(db, next);
+      const session = saved ? next : await getOpenSession(db);
+      set({ session });
+      await notify(session);
+    });
+
+  return {
+    status: 'loading',
+    subjects: [],
+    session: null,
+
+    load: () =>
+      inOrder(async () => {
+        set({ status: 'loading' });
+        try {
+          const db = await getDatabase();
+          const subjects = await getSubjects(db);
+          let session = await getOpenSession(db);
+          if (session) {
+            const current = catchUp(session, Date.now());
+            if (current !== session) await updateActiveSession(db, current);
+            session = current;
+          }
+          set({ status: 'ready', subjects, session });
+          await notify(session);
+        } catch (error) {
+          console.error('Could not open study sessions', error);
+          set({ status: 'error' });
+        }
+      }),
+
+    start: async (subjectId, minutes) => {
+      await askToNotify();
+      return attempt(async () => {
+        const current = get().session;
+        if (current && isActive(current)) return;
+        const db = await getDatabase();
+        const session = await insertSession(db, startSession(subjectId, minutes, Date.now()));
+        set({ session });
+        await notify(session);
+      });
+    },
+
+    pause: () => change(pauseSession),
+    resume: () => change(resumeSession),
+    finish: () => change(finishSession),
+    checkTime: () => change((session) => session),
+
+    closeResult: () =>
+      attempt(async () => {
+        const current = get().session;
+        if (current && isActive(current)) return;
+        await acknowledgeSessions(await getDatabase(), Date.now());
+        set({ session: null });
+      }),
+  };
+});

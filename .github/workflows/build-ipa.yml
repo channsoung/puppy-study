@@ -34,6 +34,13 @@ jobs:
       - name: Generate the iOS project
         run: npx expo prebuild --platform ios
 
+      - name: Check that a free Apple account can sign it
+        run: |
+          if grep -rl --include='*.entitlements' 'aps-environment' ios; then
+            echo 'Push notifications need a paid Apple account. Remove aps-environment.'
+            exit 1
+          fi
+
       - name: Build without signing
         run: |
           set -euo pipefail

@@ -10,10 +10,17 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
+import { useFocusStore } from '@/modules/focus/store';
 import { useAppStore } from '@/modules/settings/store';
 import { colors, space } from '@/theme';
 
 void SplashScreen.preventAutoHideAsync();
+
+async function loadSavedData() {
+  // Settings come first, because the timer uses them for its notification.
+  await useAppStore.getState().load();
+  await useFocusStore.getState().load();
+}
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
@@ -22,15 +29,17 @@ export default function RootLayout() {
     NunitoSans_600SemiBold,
     NunitoSans_700Bold,
   });
-  const status = useAppStore((state) => state.status);
-  const load = useAppStore((state) => state.load);
+  const appStatus = useAppStore((state) => state.status);
+  const focusStatus = useFocusStore((state) => state.status);
+  const loading = appStatus === 'loading' || focusStatus === 'loading';
+  const broken = appStatus === 'error' || focusStatus === 'error';
 
   // If a font fails, continue with the system font instead of blocking the app.
-  const ready = (fontsLoaded || fontError !== null) && status !== 'loading';
+  const ready = (fontsLoaded || fontError !== null) && !loading;
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    void loadSavedData();
+  }, []);
 
   useEffect(() => {
     if (ready) void SplashScreen.hideAsync();
@@ -41,11 +50,11 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <StatusBar style="dark" />
-      {status === 'error' ? (
+      {broken ? (
         <View style={styles.error}>
           <AppText variant="h1">Something needs a grown-up</AppText>
           <AppText variant="bodyLg">Saved data could not be opened. Nothing has been deleted.</AppText>
-          <Button label="Try again" onPress={() => void load()} />
+          <Button label="Try again" onPress={() => void loadSavedData()} />
         </View>
       ) : (
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }} />
