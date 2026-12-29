@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/Button';
-import { STATUS_HEIGHT, useLayout } from '@/components/useLayout';
+import { useLayout } from '@/components/useLayout';
 import { getLevel } from '@/modules/rewards/rules';
 import { useProgressStore } from '@/modules/rewards/store';
 import { RoomScene } from '@/modules/room/components/RoomScene';
@@ -23,7 +23,7 @@ const SPEECH_MS = 3600;
 export default function HomeScreen() {
   const router = useRouter();
   const { from } = useLocalSearchParams<{ from?: string }>();
-  const { portrait, compact, content } = useLayout();
+  const { portrait, compact, content, statusHeight } = useLayout();
   const nickname = useAppStore((state) => state.profile?.nickname);
   const greeting = `Hi${nickname ? ` ${nickname}` : ''}! I'm happy to see you.`;
   /** Null shows the greeting. */
@@ -79,7 +79,7 @@ export default function HomeScreen() {
       />
       {other && (
         <View
-          style={[styles.switch, { top: content.top + (compact ? STATUS_HEIGHT + space[2] : 0), left: content.left }]}
+          style={[styles.switch, { top: content.top + (compact ? statusHeight + space[2] : 0), left: content.left }]}
         >
           <RoomSwitch to={other} open={level >= other.level} onPress={go} />
         </View>

@@ -1,8 +1,8 @@
-import { Modal, StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
-import { colors, radius, space } from '@/theme';
+import { Dialog } from '@/components/Dialog';
 
 interface FinishEarlyDialogProps {
   minutes: number;
@@ -18,37 +18,19 @@ export function FinishEarlyDialog({ minutes, puppyName, onKeepGoing, onFinish }:
       : `Your ${minutes === 1 ? '1 minute still counts' : `${minutes} minutes still count`}.`;
 
   return (
-    <Modal
-      transparent
-      animationType="fade"
-      onRequestClose={onKeepGoing}
-      supportedOrientations={['portrait', 'portrait-upside-down', 'landscape-left', 'landscape-right']}
-    >
-      <View style={styles.backdrop}>
-        <View accessibilityViewIsModal style={styles.panel}>
-          <AppText variant="h1" style={styles.center}>
-            Stop here for now?
-          </AppText>
-          <AppText variant="bodyLg" style={styles.center}>
-            {line}
-          </AppText>
-          <Button label="Keep going" onPress={onKeepGoing} />
-          <Button variant="secondary" label="Yes, finish" onPress={onFinish} />
-        </View>
-      </View>
-    </Modal>
+    <Dialog onClose={onKeepGoing} maxWidth={460}>
+      <AppText variant="h1" style={styles.center}>
+        Stop here for now?
+      </AppText>
+      <AppText variant="bodyLg" style={styles.center}>
+        {line}
+      </AppText>
+      <Button label="Keep going" onPress={onKeepGoing} />
+      <Button variant="secondary" label="Yes, finish" onPress={onFinish} />
+    </Dialog>
   );
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(81, 65, 55, 0.45)' },
-  panel: {
-    width: '90%',
-    maxWidth: 460,
-    padding: space[8],
-    gap: space[4],
-    borderRadius: radius.xxl,
-    backgroundColor: colors.surfaceElevated,
-  },
   center: { textAlign: 'center' },
 });

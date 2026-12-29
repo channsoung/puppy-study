@@ -4,6 +4,8 @@ import Svg, { Circle, Path } from 'react-native-svg';
 
 import { colors, radius, space } from '@/theme';
 
+import { useCompact } from './useLayout';
+
 interface ChoiceTileProps {
   label: string;
   selected: boolean;
@@ -26,6 +28,7 @@ export function ChoiceTile({
   disabled = false,
   children,
 }: PropsWithChildren<ChoiceTileProps>) {
+  const compact = useCompact();
   return (
     <Pressable
       accessibilityRole="radio"
@@ -35,6 +38,7 @@ export function ChoiceTile({
       onPress={onPress}
       style={({ pressed }) => [
         styles.tile,
+        compact && styles.tileCompact,
         { height, backgroundColor: background, borderColor: selected ? colors.textPrimary : outline },
         pressed && styles.pressed,
         disabled && styles.disabled,
@@ -42,10 +46,17 @@ export function ChoiceTile({
     >
       {children}
       {selected && (
-        <View style={styles.check}>
-          <Svg width={26} height={26} viewBox="0 0 28 28">
+        <View style={[styles.check, compact && styles.checkCompact]}>
+          <Svg width={compact ? 18 : 26} height={compact ? 18 : 26} viewBox="0 0 28 28">
             <Circle cx={14} cy={14} r={13} fill={colors.textPrimary} />
-            <Path d="M8 14.5 l4 4 8 -9" fill="none" stroke="#FFFFFF" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
+            <Path
+              d="M8 14.5 l4 4 8 -9"
+              fill="none"
+              stroke="#FFFFFF"
+              strokeWidth={3}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
           </Svg>
         </View>
       )}
@@ -62,7 +73,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: space[2],
   },
+  tileCompact: { borderRadius: radius.lg, borderWidth: 2.5, gap: space[1] },
   pressed: { transform: [{ scale: 0.98 }] },
   disabled: { opacity: 0.45 },
   check: { position: 'absolute', top: 8, right: 8 },
+  checkCompact: { top: 4, right: 4 },
 });

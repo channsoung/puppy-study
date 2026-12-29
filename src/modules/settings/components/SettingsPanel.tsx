@@ -4,6 +4,7 @@ import { KeyboardAvoidingView, Modal, ScrollView, StyleSheet, Switch, View } fro
 
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
+import { useCompact } from '@/components/useLayout';
 import { NameField } from '@/components/NameField';
 import { SubjectChips } from '@/modules/focus/components/SubjectChips';
 import { useFocusStore } from '@/modules/focus/store';
@@ -48,6 +49,7 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
     router.push(path);
   };
 
+  const compact = useCompact();
   return (
     <Modal
       transparent
@@ -58,7 +60,10 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
       <KeyboardAvoidingView behavior="padding" style={styles.backdrop}>
         <View accessibilityViewIsModal style={styles.panel}>
           {/* Scrolls when the keyboard leaves too little room. */}
-          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
+          <ScrollView
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={[styles.content, compact && styles.contentCompact]}
+          >
             <AppText variant="h1">Settings</AppText>
             <View style={styles.group}>
               <AppText variant="bodyLg">Puppy&apos;s name</AppText>
@@ -85,7 +90,7 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
                 onChange={(ids) => void setFavorites(ids).then((saved) => setFailed(!saved))}
               />
             </View>
-            <View style={styles.row}>
+            <View style={[styles.row, compact && styles.rowCompact]}>
               <AppText variant="bodyLg">Less movement</AppText>
               <Switch
                 accessibilityLabel="Less movement"
@@ -94,7 +99,7 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
                 trackColor={{ true: colors.success, false: colors.disabled }}
               />
             </View>
-            <View style={styles.row}>
+            <View style={[styles.row, compact && styles.rowCompact]}>
               <AppText variant="bodyLg">Sound</AppText>
               <Switch
                 accessibilityLabel="Sound"
@@ -126,6 +131,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfaceElevated,
   },
   content: { padding: space[8], gap: space[4] },
+  contentCompact: { padding: space[5], gap: space[3] },
+  rowCompact: { minHeight: 44 },
   group: { gap: space[2] },
   row: { minHeight: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
 });

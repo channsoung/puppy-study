@@ -1,8 +1,9 @@
 import { useState, type ReactNode } from 'react';
-import { Modal, Share, StyleSheet, View } from 'react-native';
+import { Share, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
+import { Dialog } from '@/components/Dialog';
 import { NameField } from '@/components/NameField';
 import { getDatabase } from '@/database/client';
 import type { Backup } from '@/modules/backup/backup';
@@ -255,31 +256,22 @@ export function OnlineSection() {
         />
       )}
       {ask && (
-        <Modal
-          transparent
-          animationType="fade"
-          onRequestClose={() => setAsking(null)}
-          supportedOrientations={['portrait', 'portrait-upside-down', 'landscape-left', 'landscape-right']}
-        >
-          <View style={styles.backdrop}>
-            <View accessibilityViewIsModal style={styles.panel}>
-              <AppText variant="h1">{ask.title}</AppText>
-              <AppText variant="bodyLg">{ask.text}</AppText>
-              <Button label={ask.no} onPress={() => setAsking(null)} />
-              <Button
-                variant="secondary"
-                label={ask.yes}
-                onPress={() => {
-                  setAsking(null);
-                  setOpen(null);
-                  void run(
-                    asking === 'delete' ? state.deleteOnline : asking === 'turn-off' ? state.turnOff : state.startOver,
-                  );
-                }}
-              />
-            </View>
-          </View>
-        </Modal>
+        <Dialog onClose={() => setAsking(null)}>
+          <AppText variant="h1">{ask.title}</AppText>
+          <AppText variant="bodyLg">{ask.text}</AppText>
+          <Button label={ask.no} onPress={() => setAsking(null)} />
+          <Button
+            variant="secondary"
+            label={ask.yes}
+            onPress={() => {
+              setAsking(null);
+              setOpen(null);
+              void run(
+                asking === 'delete' ? state.deleteOnline : asking === 'turn-off' ? state.turnOff : state.startOver,
+              );
+            }}
+          />
+        </Dialog>
       )}
     </View>
   );
@@ -408,13 +400,4 @@ const styles = StyleSheet.create({
   buttons: { flexDirection: 'row', flexWrap: 'wrap', gap: space[3] },
   center: { textAlign: 'center' },
   code: { padding: space[4], borderRadius: radius.xl, backgroundColor: colors.reward },
-  backdrop: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(81, 65, 55, 0.45)' },
-  panel: {
-    width: '90%',
-    maxWidth: 520,
-    padding: space[8],
-    gap: space[4],
-    borderRadius: radius.xxl,
-    backgroundColor: colors.surfaceElevated,
-  },
 });

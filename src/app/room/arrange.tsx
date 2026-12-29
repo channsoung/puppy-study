@@ -23,7 +23,8 @@ function withItem(placements: Placement[], itemId: string): Placement[] {
 export default function ArrangeRoomScreen() {
   const router = useRouter();
   const { item: startWith } = useLocalSearchParams<{ item?: string }>();
-  const { portrait, safe, content, nav } = useLayout();
+  const { portrait, compact, safe, content, nav, statusHeight } = useLayout();
+  const trayHeight = compact ? 104 : 140;
   const { owned, layouts, room, save } = useRoomStore();
   const saved = layouts[room];
   const { word } = getRoom(room);
@@ -82,7 +83,7 @@ export default function ArrangeRoomScreen() {
         style={[
           styles.tray,
           portrait
-            ? { left: nav.margin, right: nav.margin, bottom: Math.max(safe.bottom, nav.margin), height: 140 }
+            ? { left: nav.margin, right: nav.margin, bottom: Math.max(safe.bottom, nav.margin), height: trayHeight }
             : {
                 left: safe.left + nav.margin,
                 top: Math.max(safe.top, nav.margin),
@@ -113,16 +114,17 @@ export default function ArrangeRoomScreen() {
                 style={[
                   styles.trayItem,
                   portrait ? styles.trayItemPortrait : styles.trayItemLandscape,
+                  compact && styles.trayItemCompact,
                   chosen && styles.chosen,
                 ]}
               >
-                <View style={styles.thumb}>
-                  <ItemArt itemId={itemId} {...fitItem(itemId, 84, 52)} />
+                <View style={[styles.thumb, compact && styles.thumbCompact]}>
+                  <ItemArt itemId={itemId} {...(compact ? fitItem(itemId, 62, 38) : fitItem(itemId, 84, 52))} />
                 </View>
-                <AppText numberOfLines={1} style={styles.trayName}>
+                <AppText numberOfLines={1} style={[styles.trayName, compact && styles.trayTextCompact]}>
                   {item.name}
                 </AppText>
-                <AppText style={styles.trayWhere}>{where}</AppText>
+                <AppText style={[styles.trayWhere, compact && styles.trayTextCompact]}>{where}</AppText>
               </Pressable>
             );
           })}
@@ -131,9 +133,13 @@ export default function ArrangeRoomScreen() {
 
       <View
         pointerEvents="box-none"
-        style={[styles.top, { top: content.top, left: content.left, right: content.right }]}
+        style={[
+          styles.top,
+          compact && styles.topCompact,
+          { top: content.top, left: content.left, right: content.right },
+        ]}
       >
-        <View style={styles.line}>
+        <View style={[styles.line, { height: statusHeight }]}>
           <AppText variant="bodyLg" accessibilityRole="header" accessibilityLiveRegion="polite">
             {line}
           </AppText>
@@ -153,7 +159,7 @@ export default function ArrangeRoomScreen() {
             styles.itemButtons,
             {
               right: content.right,
-              bottom: portrait ? Math.max(safe.bottom, nav.margin) + 140 + space[3] : content.bottom,
+              bottom: portrait ? Math.max(safe.bottom, nav.margin) + trayHeight + space[3] : content.bottom,
             },
           ]}
         >
@@ -199,6 +205,9 @@ const styles = StyleSheet.create({
   },
   trayItemPortrait: { width: 118, height: 121 },
   trayItemLandscape: { height: 118 },
+  trayItemCompact: { width: 92, height: 84, borderRadius: radius.md, borderWidth: 2 },
+  thumbCompact: { height: 42 },
+  trayTextCompact: { fontSize: 13, lineHeight: 16 },
   chosen: { borderColor: colors.primaryEdge, backgroundColor: '#FBE3CE' },
   thumb: { height: 56, justifyContent: 'center' },
   trayName: { fontFamily: fonts.bodyStrong, fontSize: 16, lineHeight: 20 },
@@ -211,8 +220,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: space[3],
   },
+  topCompact: { gap: space[2] },
   line: {
-    height: 52,
     paddingHorizontal: space[5],
     justifyContent: 'center',
     borderRadius: radius.full,

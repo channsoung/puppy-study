@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
@@ -100,18 +100,18 @@ export default function CollectionScreen() {
   };
 
   const size = compact
-    ? { width: 140, height: 190 }
+    ? { width: 132, height: 150 }
     : portrait
       ? { width: 330, height: 270 }
       : { width: 330, height: Math.min(440, Math.max(180, height - content.top - content.bottom - 280)) };
 
-  const perRow = compact ? 2 : 3;
+  const perRow = 3;
   const rows = Array.from({ length: Math.ceil(tab.items.length / perRow) }, (_, row) =>
     tab.items.slice(row * perRow, (row + 1) * perRow),
   );
 
   const picture = (
-    <View style={[styles.panel, portrait && styles.panelPortrait]}>
+    <View style={[styles.panel, portrait && styles.panelPortrait, compact && styles.panelCompact]}>
       <RoomScene
         room={room}
         activity={forCoco ? 'happy' : 'idle'}
@@ -133,28 +133,45 @@ export default function CollectionScreen() {
     </View>
   );
 
+  const small = compact ? 'caption' : 'body';
+  const tabs = (
+    <View accessibilityRole="radiogroup" accessibilityLabel="Show" style={[styles.tabs, compact && styles.tabsCompact]}>
+      {SHOP_TABS.map(({ id, label, items }) => (
+        <Pressable
+          key={id}
+          accessibilityRole="radio"
+          accessibilityLabel={label}
+          accessibilityState={{ checked: tab.id === id }}
+          onPress={() => {
+            setTabId(id);
+            choose(firstIn(items));
+          }}
+          style={[styles.tab, compact && styles.tabCompact, tab.id === id && styles.tabOn]}
+        >
+          <AppText style={styles.strong}>{label}</AppText>
+        </Pressable>
+      ))}
+    </View>
+  );
+
   return (
     <ScreenScroll title="Collection" aside={picture}>
-      <View accessibilityRole="radiogroup" accessibilityLabel="Show" style={styles.tabs}>
-        {SHOP_TABS.map(({ id, label, items }) => (
-          <Pressable
-            key={id}
-            accessibilityRole="radio"
-            accessibilityLabel={label}
-            accessibilityState={{ checked: tab.id === id }}
-            onPress={() => {
-              setTabId(id);
-              choose(firstIn(items));
-            }}
-            style={[styles.tab, compact && styles.tabCompact, tab.id === id && styles.tabOn]}
-          >
-            <AppText style={styles.strong}>{label}</AppText>
-          </Pressable>
-        ))}
-      </View>
+      {compact ? (
+        // One line that slides, so the things themselves stay in view.
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.slider}
+          contentContainerStyle={styles.sliderContent}
+        >
+          {tabs}
+        </ScrollView>
+      ) : (
+        tabs
+      )}
       <View style={styles.rows}>
         {rows.map((row) => (
-          <View key={row[0]?.id} style={styles.row}>
+          <View key={row[0]?.id} style={[styles.row, compact && styles.tight]}>
             {row.map((item) => {
               const status = isInUse(look, item)
                 ? 'Using it'
@@ -170,13 +187,17 @@ export default function CollectionScreen() {
                   accessibilityLabel={`${item.name}, ${status}`}
                   accessibilityState={{ selected: item.id === chosen.id }}
                   onPress={() => choose(item)}
-                  style={[styles.tile, item.id === chosen.id && styles.tileOn]}
+                  style={[styles.tile, compact && styles.tileCompact, item.id === chosen.id && styles.tileOn]}
                 >
-                  <View style={styles.thumb}>
-                    <ShopArt item={item} width={120} height={92} />
+                  <View style={[styles.thumb, compact && styles.thumbCompact]}>
+                    <ShopArt item={item} width={compact ? 84 : 120} height={compact ? 66 : 92} />
                   </View>
-                  <AppText style={[styles.strong, styles.center]}>{item.name}</AppText>
-                  <AppText tone="secondary">{status}</AppText>
+                  <AppText variant={small} style={[styles.strong, styles.center]}>
+                    {item.name}
+                  </AppText>
+                  <AppText variant={small} tone="secondary">
+                    {status}
+                  </AppText>
                 </Pressable>
               );
             })}
@@ -196,11 +217,16 @@ const styles = StyleSheet.create({
   center: { textAlign: 'center' },
   panel: { overflow: 'hidden', borderRadius: radius.xxl, backgroundColor: colors.surface },
   panelPortrait: { flexDirection: 'row' },
+  panelCompact: { borderRadius: radius.xl },
   details: { padding: space[6], gap: space[3] },
   detailsPortrait: { flex: 1, justifyContent: 'center' },
-  detailsCompact: { padding: space[4], gap: space[2] },
+  detailsCompact: { padding: space[3], gap: space[2] },
   name: { fontSize: 25, lineHeight: 31 },
   tabs: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },
+  tabsCompact: { flexWrap: 'nowrap' },
+  /** Reaches both edges, so it is clear that there is more. */
+  slider: { flexGrow: 0, marginHorizontal: -space[4] },
+  sliderContent: { paddingHorizontal: space[4] },
   tab: {
     height: 48,
     paddingHorizontal: space[5],
@@ -210,7 +236,7 @@ const styles = StyleSheet.create({
     borderColor: colors.borderSubtle,
     backgroundColor: colors.surface,
   },
-  tabCompact: { height: 44, paddingHorizontal: space[4] },
+  tabCompact: { height: 40, paddingHorizontal: space[4] },
   tabOn: { borderColor: colors.primaryEdge, backgroundColor: colors.selected },
   rows: { gap: space[3] },
   row: { flexDirection: 'row', gap: space[3] },
@@ -227,5 +253,14 @@ const styles = StyleSheet.create({
   },
   tileOn: { borderColor: colors.outline },
   thumb: { flex: 1, minHeight: 100, justifyContent: 'center' },
+  tileCompact: {
+    minHeight: 136,
+    paddingVertical: space[2],
+    paddingHorizontal: space[1],
+    borderRadius: radius.lg,
+    borderWidth: 2,
+  },
+  thumbCompact: { minHeight: 70 },
+  tight: { gap: space[2] },
   gap: { flex: 1 },
 });

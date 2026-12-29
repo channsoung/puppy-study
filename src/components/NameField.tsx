@@ -1,18 +1,21 @@
 import { StyleSheet, TextInput, type TextInputProps } from 'react-native';
 
-import { colors, fonts, maxFontScale, radius, space } from '@/theme';
+import { colors, fonts, maxFontScale, phoneMaxFontScale, radius, space } from '@/theme';
+
+import { useCompact } from './useLayout';
 
 export function NameField({ style, ...rest }: TextInputProps) {
+  const compact = useCompact();
   return (
     <TextInput
       autoCapitalize="words"
       autoComplete="off"
       autoCorrect={false}
-      maxFontSizeMultiplier={maxFontScale}
+      maxFontSizeMultiplier={compact ? phoneMaxFontScale : maxFontScale}
       returnKeyType="done"
       selectionColor={colors.primaryEdge}
       {...rest}
-      style={[styles.field, style]}
+      style={[styles.field, compact && styles.compact, style]}
     />
   );
 }
@@ -29,4 +32,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.bodyStrong,
     fontSize: 20,
   },
+  // Below 16, iOS browsers zoom in while typing.
+  compact: { height: 48, paddingHorizontal: space[4], fontSize: 16 },
 });

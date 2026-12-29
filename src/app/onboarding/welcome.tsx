@@ -14,10 +14,10 @@ export default function WelcomeScreen() {
       <AppText variant="display" style={[styles.title, compact && styles.titleCompact]}>
         A puppy to study with
       </AppText>
-      <AppText variant="bodyLg" style={styles.intro}>
+      <AppText variant="bodyLg" style={!compact && styles.intro}>
         Coco sits beside you while you read, write and count. Every little bit helps the room grow.
       </AppText>
-      <View style={styles.action}>
+      <View style={compact ? undefined : styles.action}>
         <Button label="Let's begin" onPress={() => router.replace('/onboarding/setup')} />
       </View>
     </IntroLayout>
@@ -26,7 +26,7 @@ export default function WelcomeScreen() {
 
 const styles = StyleSheet.create({
   title: { fontSize: 54, lineHeight: 58, maxWidth: 400 },
-  titleCompact: { fontSize: 38, lineHeight: 42 },
+  titleCompact: { fontSize: 32, lineHeight: 37 },
   intro: { fontSize: 20, lineHeight: 29, maxWidth: 400 },
   action: { alignSelf: 'flex-start', minWidth: 220 },
 });

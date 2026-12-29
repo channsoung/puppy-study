@@ -40,7 +40,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  compact: { paddingHorizontal: space[5] },
+  compact: { minHeight: touchTarget.phonePrimary, paddingHorizontal: space[5] },
   primary: { backgroundColor: colors.primary, borderBottomWidth: 4, borderColor: colors.primaryEdge },
   secondary: { backgroundColor: colors.surface, borderWidth: 2, borderColor: colors.borderSubtle },
   // Scale instead of a darker fill, which would make the label hard to read.

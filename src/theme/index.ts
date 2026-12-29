@@ -51,11 +51,26 @@ export const type = {
   h2: { fontFamily: fonts.heading, fontSize: 22, lineHeight: 28 },
   bodyLg: { fontFamily: fonts.bodyStrong, fontSize: 18, lineHeight: 26 },
   body: { fontFamily: fonts.body, fontSize: 16, lineHeight: 24 },
-  /** Parent Zone details only. Child-facing text is never below 16. */
+  /** Parent Zone details, and small notes on an iPhone. On an iPad, child-facing text is never below 16. */
   caption: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20 },
-} as const;
+} satisfies Record<string, { fontFamily: string; fontSize: number; lineHeight?: number }>;
 
-/** How far iPadOS larger text can enlarge the app's text before fixed layouts would break. */
+/** An iPhone is held closer and has a third of the room, so it has its own sizes. */
+export const phoneType: typeof type = {
+  ...type,
+  display: { ...type.display, fontSize: 32, lineHeight: 38 },
+  h1: { ...type.h1, fontSize: 24, lineHeight: 30 },
+  h2: { ...type.h2, fontSize: 18, lineHeight: 24 },
+  bodyLg: { ...type.bodyLg, fontSize: 16, lineHeight: 22 },
+  body: { ...type.body, fontSize: 15, lineHeight: 20 },
+  caption: { ...type.caption, fontSize: 13, lineHeight: 18 },
+};
+
+/** How far the device's larger text can enlarge the app's text before fixed layouts would break. */
 export const maxFontScale = 1.3;
+export const phoneMaxFontScale = 1.15;
 
-export const touchTarget = { minimum: 44, primary: 56 } as const;
+export const touchTarget = { minimum: 44, primary: 56, phonePrimary: 48 } as const;
+
+/** Small round controls. On an iPhone they look smaller, and this keeps the area to tap at 44. */
+export const smallControl = { pad: 52, phone: 40, phoneSlop: 4 } as const;

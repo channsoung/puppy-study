@@ -26,24 +26,30 @@ export default function ProgressScreen() {
 
   const goal = rules.dailyGoalMinutes;
   const goalLine = today >= goal ? `You reached your ${goal} minute goal` : `${today} of ${goal} minutes`;
-  const chartHeight = portrait ? 150 : 190;
+  const chartHeight = compact ? 110 : portrait ? 150 : 190;
   const tallest = Math.max(30, ...days.map(({ minutes }) => minutes));
   const mostStudied = subjects[0]?.minutes ?? 1;
 
   return (
     <ScreenScroll title="Your progress">
-      <View style={[styles.columns, { flexDirection: portrait ? 'column' : 'row' }]}>
-        <View style={[styles.today, portrait ? styles.todayPortrait : styles.todayLandscape, compact && styles.todayCompact]}>
+      <View style={[styles.columns, compact && styles.columnsCompact, { flexDirection: portrait ? 'column' : 'row' }]}>
+        <View
+          style={[
+            styles.today,
+            portrait ? styles.todayPortrait : styles.todayLandscape,
+            compact && styles.todayCompact,
+          ]}
+        >
           <AppText variant="h2">Today</AppText>
           <View accessible accessibilityLabel={`${plural(today, 'minute')} today`} style={styles.minutes}>
             <AppText style={[styles.minutesNumber, compact && styles.minutesCompact]}>{today}</AppText>
-            <AppText variant="bodyLg" style={styles.minutesWord}>
+            <AppText variant="bodyLg" style={!compact && styles.minutesWord}>
               {today === 1 ? 'minute' : 'minutes'}
             </AppText>
           </View>
-          <View accessible accessibilityLabel={goalLine} style={styles.paws}>
+          <View accessible accessibilityLabel={goalLine} style={[styles.paws, compact && styles.pawsCompact]}>
             {PAWS.map((paw) => (
-              <PawIcon key={paw} size={compact ? 36 : 40} filled={today >= (goal / PAWS.length) * paw} />
+              <PawIcon key={paw} size={compact ? 26 : 40} filled={today >= (goal / PAWS.length) * paw} />
             ))}
           </View>
           <AppText variant="bodyLg">{goalLine}</AppText>
@@ -53,7 +59,7 @@ export default function ProgressScreen() {
               : "Every little step counts. Start when you're ready."}
           </AppText>
           <View style={[portrait ? styles.puppyPortrait : styles.puppyLandscape, compact && styles.puppyCompact]}>
-            <PuppyAvatar activity="happy" size={compact ? 116 : portrait ? 210 : 250} />
+            <PuppyAvatar activity="happy" size={compact ? 96 : portrait ? 210 : 250} />
           </View>
         </View>
 
@@ -65,7 +71,12 @@ export default function ProgressScreen() {
                 const isToday = index === days.length - 1;
                 const name = isToday ? 'Today' : dayName(date);
                 return (
-                  <View key={date} accessible accessibilityLabel={`${name}, ${plural(minutes, 'minute')}`} style={styles.day}>
+                  <View
+                    key={date}
+                    accessible
+                    accessibilityLabel={`${name}, ${plural(minutes, 'minute')}`}
+                    style={styles.day}
+                  >
                     <AppText>{minutes}</AppText>
                     <View
                       style={[
@@ -99,7 +110,10 @@ export default function ProgressScreen() {
                   <View
                     style={[
                       styles.subjectBar,
-                      { width: `${(subject.minutes / mostStudied) * 100}%`, backgroundColor: subjectColor(subject.color) },
+                      {
+                        width: `${(subject.minutes / mostStudied) * 100}%`,
+                        backgroundColor: subjectColor(subject.color),
+                      },
                     ]}
                   />
                 </View>
@@ -122,9 +136,9 @@ export default function ProgressScreen() {
                 accessibilityLabel={`${name}. ${earned ? 'Earned' : 'Not yet earned'}. ${how}`}
                 style={[styles.badge, { width: portrait ? '31%' : '15%' }]}
               >
-                <BadgeIcon icon={icon} size={72} earned={earned} />
+                <BadgeIcon icon={icon} size={compact ? 54 : 72} earned={earned} />
                 <AppText style={[styles.center, styles.strong]}>{name}</AppText>
-                <AppText tone="secondary" style={styles.center}>
+                <AppText variant={compact ? 'caption' : 'body'} tone="secondary" style={styles.center}>
                   {earned ? 'Earned!' : how}
                 </AppText>
               </View>
@@ -144,13 +158,15 @@ const styles = StyleSheet.create({
   today: { overflow: 'hidden', borderRadius: radius.xxl, backgroundColor: '#F9E7B4', padding: space[8] },
   todayLandscape: { width: '40%', minHeight: 560 },
   todayPortrait: { minHeight: 270 },
-  todayCompact: { minHeight: 0, padding: space[5] },
-  minutesCompact: { fontSize: 72, lineHeight: 84 },
-  puppyCompact: { right: 14, top: 14, bottom: undefined },
+  todayCompact: { minHeight: 0, padding: space[4], borderRadius: radius.xl },
+  minutesCompact: { fontSize: 48, lineHeight: 56 },
+  puppyCompact: { right: 12, top: 12, bottom: undefined },
   minutes: { flexDirection: 'row', alignItems: 'baseline', gap: space[3] },
   minutesNumber: { fontFamily: fonts.headingHeavy, fontSize: 100, lineHeight: 112 },
   minutesWord: { fontSize: 21 },
   paws: { flexDirection: 'row', gap: space[2], marginBottom: space[3] },
+  pawsCompact: { gap: space[1], marginBottom: space[2] },
+  columnsCompact: { gap: space[6] },
   sessions: { maxWidth: 280, marginTop: space[1] },
   puppyPortrait: { position: 'absolute', right: 26, bottom: 18 },
   puppyLandscape: { flex: 1, alignItems: 'flex-end', justifyContent: 'flex-end', marginTop: space[3] },
@@ -163,13 +179,13 @@ const styles = StyleSheet.create({
   subjectName: { width: 90 },
   subjectTrack: { flex: 1 },
   subjectBar: {
-    height: 24,
+    height: 20,
     minWidth: 12,
     borderRadius: radius.full,
     borderWidth: 1.5,
     borderColor: 'rgba(148, 102, 75, 0.35)',
   },
   subjectMinutes: { width: 68, textAlign: 'right' },
-  badges: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: space[6] },
+  badges: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: space[5] },
   badge: { alignItems: 'center', gap: space[1] },
 });

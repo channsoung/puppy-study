@@ -30,7 +30,7 @@ export default function FirstRoomScreen() {
       <View style={[styles.wrap, { bottom: safe.bottom + (portrait && !compact ? 110 : space[5]) }]}>
         <View style={[styles.card, compact && styles.cardCompact]}>
           <View style={!compact && styles.words}>
-            <AppText variant="h2" style={styles.title}>
+            <AppText variant="h2" style={!compact && styles.title}>
               Welcome to {name}&apos;s room
             </AppText>
             <AppText>{failed ? "That didn't save. Please try again." : 'This is your cozy place to study.'}</AppText>
@@ -59,7 +59,13 @@ const styles = StyleSheet.create({
     borderColor: colors.borderSubtle,
     backgroundColor: colors.surface,
   },
-  cardCompact: { flexDirection: 'column', alignItems: 'stretch', gap: space[4], padding: space[5] },
+  cardCompact: {
+    flexDirection: 'column',
+    alignItems: 'stretch',
+    gap: space[3],
+    padding: space[4],
+    borderRadius: radius.xl,
+  },
   words: { flex: 1 },
   title: { fontSize: 26, lineHeight: 32 },
 });

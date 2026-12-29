@@ -2,7 +2,8 @@ import { Pressable, StyleSheet } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { AppText } from '@/components/AppText';
-import { colors, fonts, radius, space } from '@/theme';
+import { useLayout } from '@/components/useLayout';
+import { colors, fonts, radius, smallControl, space } from '@/theme';
 
 import type { Room } from '../rooms';
 
@@ -15,14 +16,22 @@ const ICONS = {
 
 /** Goes to another room. A closed one can still be tapped, so Coco can say when it opens. */
 export function RoomSwitch({ to, open, onPress }: { to: Room; open: boolean; onPress: () => void }) {
+  const { compact, statusHeight } = useLayout();
+  const icon = compact ? 20 : 26;
   return (
     <Pressable
       accessibilityRole="button"
+      hitSlop={compact ? smallControl.phoneSlop : 0}
       accessibilityLabel={open ? `Go to the ${to.name.toLowerCase()}` : `${to.name}. Opens at level ${to.level}`}
       onPress={onPress}
-      style={({ pressed }) => [styles.pill, pressed && styles.pressed]}
+      style={({ pressed }) => [
+        styles.pill,
+        { height: statusHeight },
+        compact && styles.compact,
+        pressed && styles.pressed,
+      ]}
     >
-      <Svg width={26} height={26} viewBox="0 0 24 24">
+      <Svg width={icon} height={icon} viewBox="0 0 24 24">
         <Path
           d={ICONS[open ? to.id : 'locked']}
           fill="none"
@@ -39,7 +48,6 @@ export function RoomSwitch({ to, open, onPress }: { to: Room; open: boolean; onP
 
 const styles = StyleSheet.create({
   pill: {
-    height: 52,
     flexDirection: 'row',
     alignItems: 'center',
     gap: space[2],
@@ -49,6 +57,7 @@ const styles = StyleSheet.create({
     borderColor: colors.borderSubtle,
     backgroundColor: colors.surface,
   },
+  compact: { gap: space[1], paddingHorizontal: space[3] },
   pressed: { opacity: 0.8 },
   name: { fontFamily: fonts.bodyStrong },
 });

@@ -33,8 +33,8 @@ export function IntroLayout({ activity, children }: PropsWithChildren<{ activity
         }
       >
         <View style={styles.brand}>
-          <Logo size={40} />
-          <AppText style={styles.brandName}>Puppy Study</AppText>
+          <Logo size={compact ? 30 : 40} />
+          <AppText style={[styles.brandName, compact && styles.brandCompact]}>Puppy Study</AppText>
         </View>
         {children}
       </View>
@@ -58,6 +58,7 @@ const styles = StyleSheet.create({
   wordsLandscape: { flex: 1, justifyContent: 'center', paddingLeft: 88, paddingRight: space[6], gap: space[6] },
   brand: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
   brandName: { fontFamily: fonts.headingHeavy, fontSize: 26, lineHeight: 32 },
+  brandCompact: { fontSize: 18, lineHeight: 24 },
   artLandscape: { width: '53%', overflow: 'hidden' },
   artPortrait: { flex: 1, overflow: 'hidden' },
   arch: {

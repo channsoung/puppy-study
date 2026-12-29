@@ -3,14 +3,14 @@ import { Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
-import { useLayout } from '@/components/useLayout';
+import { useCompact, useLayout } from '@/components/useLayout';
 import { BackupSection } from '@/modules/backup/components/BackupSection';
 import { askToNotify } from '@/modules/focus/notifications';
 import { useProgressStore } from '@/modules/rewards/store';
 import { useAppStore } from '@/modules/settings/store';
 import { FamilyLists } from '@/modules/sync/components/FamilyLists';
 import { OnlineSection } from '@/modules/sync/components/OnlineSection';
-import { colors, fonts, radius, space } from '@/theme';
+import { colors, fonts, radius, smallControl, space } from '@/theme';
 
 import { RULE_CONTROLS, stepRule } from '../rules';
 
@@ -45,7 +45,7 @@ export function ParentSettings({ onClose, onChangePin }: { onClose: () => void; 
       contentContainerStyle={[
         styles.content,
         {
-          paddingTop: safe.top + space[6],
+          paddingTop: safe.top + (compact ? space[4] : space[6]),
           paddingBottom: safe.bottom + space[8],
           paddingHorizontal: compact ? space[4] : portrait ? 28 : 40,
         },
@@ -59,7 +59,13 @@ export function ParentSettings({ onClose, onChangePin }: { onClose: () => void; 
 
       <FamilyLists />
 
-      <View style={[styles.columns, { flexDirection: portrait ? 'column-reverse' : 'row' }]}>
+      <View
+        style={[
+          styles.columns,
+          compact && styles.columnsCompact,
+          { flexDirection: portrait ? 'column-reverse' : 'row' },
+        ]}
+      >
         <View style={!portrait && styles.wide}>
           <AppText variant="h2" style={styles.heading}>
             Limits and rewards
@@ -88,7 +94,7 @@ export function ParentSettings({ onClose, onChangePin }: { onClose: () => void; 
               </View>
             );
           })}
-          <View style={styles.row}>
+          <View style={[styles.row, compact && styles.rowCompact]}>
             <Label label="Sound" help="A soft chime when a session ends." />
             <Switch
               accessibilityLabel="Sound"
@@ -97,7 +103,7 @@ export function ParentSettings({ onClose, onChangePin }: { onClose: () => void; 
               trackColor={{ true: colors.success, false: colors.disabled }}
             />
           </View>
-          <View style={styles.row}>
+          <View style={[styles.row, compact && styles.rowCompact]}>
             <Label
               label="Time's up message"
               help="Shown when a session ends while the app is closed. The device's Settings must allow it too."
@@ -112,7 +118,7 @@ export function ParentSettings({ onClose, onChangePin }: { onClose: () => void; 
         </View>
 
         <View style={[styles.side, !portrait && styles.narrow]}>
-          <View style={styles.summary}>
+          <View style={[styles.summary, compact && styles.summaryCompact]}>
             <AppText variant="h2">Last 7 days</AppText>
             <AppText variant="display">{plural(total, 'minute')}</AppText>
             <AppText variant="bodyLg">
@@ -159,14 +165,21 @@ function Step({
   disabled: boolean;
   onPress: () => void;
 }) {
+  const compact = useCompact();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
+      hitSlop={compact ? smallControl.phoneSlop : 0}
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [styles.step, pressed && styles.pressed, disabled && styles.disabled]}
+      style={({ pressed }) => [
+        styles.step,
+        compact && styles.stepCompact,
+        pressed && styles.pressed,
+        disabled && styles.disabled,
+      ]}
     >
       <AppText style={styles.sign}>{sign}</AppText>
     </Pressable>
@@ -197,8 +210,9 @@ const styles = StyleSheet.create({
     borderTopWidth: 1.5,
     borderColor: colors.borderSubtle,
   },
-  rowCompact: { gap: space[1] },
-  valueCompact: { width: 70 },
+  rowCompact: { minHeight: 64, gap: space[1] },
+  columnsCompact: { gap: space[6] },
+  valueCompact: { width: 66, fontSize: 16, lineHeight: 22 },
   label: { flex: 1 },
   value: { width: 84, textAlign: 'center', fontFamily: fonts.heading, fontSize: 19, lineHeight: 26 },
   step: {
@@ -211,10 +225,12 @@ const styles = StyleSheet.create({
     borderColor: colors.borderSubtle,
     backgroundColor: colors.surfaceElevated,
   },
+  stepCompact: { width: 40, height: 40 },
   sign: { fontFamily: fonts.bodyStrong, fontSize: 24, lineHeight: 30 },
   pressed: { backgroundColor: colors.selected },
   disabled: { opacity: 0.4 },
   summary: { gap: space[3], padding: space[6], borderRadius: radius.xl, backgroundColor: '#E4EDF1' },
+  summaryCompact: { gap: space[2], padding: space[4], borderRadius: radius.lg },
   subject: { flexDirection: 'row', justifyContent: 'space-between' },
   pin: { gap: space[3], alignItems: 'flex-start' },
 });

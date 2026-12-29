@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { NameField } from '@/components/NameField';
+import { useCompact } from '@/components/useLayout';
 import { MAX_TASK_LENGTH } from '@/database/repositories/tasks';
 import { cleanTaskTitle } from '@/modules/activities/store';
 import { SubjectIcon, subjectColor } from '@/modules/focus/subjects';
@@ -120,6 +121,7 @@ function ChildList({
   busy: boolean;
   change: (action: () => Promise<unknown>) => Promise<boolean>;
 }) {
+  const compact = useCompact();
   const [editing, setEditing] = useState<string | null>(null);
   const tasks = inListOrder(list.tasks);
   const open = tasks.filter(({ doneAt }) => doneAt === null);
@@ -131,7 +133,7 @@ function ChildList({
   };
 
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, compact && styles.cardCompact]}>
       <AppText variant="h2">{getChildName(list)}</AppText>
       <TaskForm
         key={`new-${list.id}`}
@@ -223,6 +225,7 @@ function TaskForm({
   const subjects = useFocusStore((state) => state.subjects);
   const [title, setTitle] = useState(start?.title ?? '');
   const [subjectId, setSubjectId] = useState(start?.subjectId ?? subjects[0]?.id ?? 'other');
+  const compact = useCompact();
   const clean = cleanTaskTitle(title);
 
   const save = async () => {
@@ -252,13 +255,14 @@ function TaskForm({
             onPress={() => setSubjectId(id)}
             style={[
               styles.subject,
+              compact && styles.subjectCompact,
               {
                 backgroundColor: subjectColor(color),
                 borderColor: id === subjectId ? colors.textPrimary : 'transparent',
               },
             ]}
           >
-            <SubjectIcon icon={icon} size={20} />
+            <SubjectIcon icon={icon} size={compact ? 16 : 20} />
             <AppText style={styles.strong}>{name}</AppText>
           </Pressable>
         ))}
@@ -282,14 +286,16 @@ function Small({
   disabled: boolean;
   onPress: () => void;
 }) {
+  const compact = useCompact();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${label}: ${about}`}
       accessibilityState={{ disabled }}
       disabled={disabled}
+      hitSlop={compact ? 4 : 0}
       onPress={onPress}
-      style={[styles.small, disabled && styles.off]}
+      style={[styles.small, compact && styles.smallCompact, disabled && styles.off]}
     >
       <AppText style={styles.strong}>{label}</AppText>
     </Pressable>
@@ -307,6 +313,9 @@ const styles = StyleSheet.create({
     borderColor: colors.borderSubtle,
     backgroundColor: colors.surfaceElevated,
   },
+  cardCompact: { padding: space[4], gap: space[3], borderRadius: radius.lg },
+  subjectCompact: { height: 40, paddingHorizontal: space[2], borderWidth: 2 },
+  smallCompact: { height: 36, paddingHorizontal: space[3] },
   form: { gap: space[3] },
   subjects: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },
   subject: {

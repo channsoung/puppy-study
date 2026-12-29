@@ -17,7 +17,7 @@ import { colors, radius, space } from '@/theme';
 
 export default function ActiveSessionScreen() {
   const router = useRouter();
-  const { portrait, safe } = useLayout();
+  const { portrait, compact, safe } = useLayout();
   const { width, height } = useWindowDimensions();
   const { session, subjects, pause, resume, finish, checkTime, closeResult } = useFocusStore();
   const puppyName = useAppStore((state) => state.profile?.puppyName ?? 'Coco');
@@ -86,22 +86,37 @@ export default function ActiveSessionScreen() {
       <View
         style={[
           styles.content,
-          { paddingTop: safe.top + (portrait ? 80 : space[6]), paddingBottom: safe.bottom + (portrait ? 60 : space[5]) },
+          {
+            paddingTop: safe.top + (compact ? space[8] : portrait ? 80 : space[6]),
+            paddingBottom: safe.bottom + (compact ? space[6] : portrait ? 60 : space[5]),
+          },
         ]}
       >
         <View style={styles.clock}>
           <View style={styles.subject}>
-            {subject && running && <SubjectIcon icon={subject.icon} size={26} />}
+            {subject && running && <SubjectIcon icon={subject.icon} size={compact ? 22 : 26} />}
             <AppText variant="h2">{running ? (subject?.name ?? 'Study time') : 'Paused'}</AppText>
           </View>
-          <Countdown seconds={getRemainingSeconds(session, time)} fontSize={Math.min(164, width * 0.24, height * 0.2)} />
-          <View style={[styles.track, { width: Math.min(440, width - space[6] * 2) }]}>
+          <Countdown
+            seconds={getRemainingSeconds(session, time)}
+            fontSize={Math.min(164, width * 0.24, height * 0.2)}
+          />
+          <View
+            style={[
+              styles.track,
+              compact && styles.trackCompact,
+              { width: Math.min(compact ? 280 : 440, width - space[6] * 2) },
+            ]}
+          >
             <View style={[styles.fill, { width: `${(elapsed / session.targetSeconds) * 100}%` }]} />
           </View>
         </View>
 
         <View style={styles.puppy}>
-          <PuppyAvatar activity={running ? 'studying' : 'idle'} size={Math.min(portrait ? 380 : 262, height * 0.32)} />
+          <PuppyAvatar
+            activity={running ? 'studying' : 'idle'}
+            size={Math.min(portrait ? 380 : 262, height * (compact ? 0.3 : 0.32))}
+          />
           <AppText variant="bodyLg">
             {failed
               ? "That didn't save. Please try again."
@@ -112,7 +127,7 @@ export default function ActiveSessionScreen() {
         </View>
 
         <View style={styles.actions}>
-          <View style={styles.mainAction}>
+          <View style={compact ? styles.mainCompact : styles.mainAction}>
             <Button label={running ? 'Pause' : 'Resume'} onPress={() => void attempt(running ? pause : resume)} />
           </View>
           <Button variant="secondary" label="Finish early" onPress={() => void openDialog()} />
@@ -143,7 +158,13 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 9999,
     backgroundColor: '#C9DCCB',
   },
-  content: { flex: 1, alignItems: 'center', justifyContent: 'space-between', gap: space[3], paddingHorizontal: space[6] },
+  content: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: space[3],
+    paddingHorizontal: space[6],
+  },
   clock: { alignItems: 'center' },
   subject: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
   track: {
@@ -152,8 +173,10 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     overflow: 'hidden',
   },
+  trackCompact: { height: 10 },
   fill: { height: '100%', borderRadius: radius.full, backgroundColor: '#8FAF9A' },
   puppy: { alignItems: 'center', gap: space[3] },
   actions: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
   mainAction: { minWidth: 200 },
+  mainCompact: { minWidth: 150 },
 });

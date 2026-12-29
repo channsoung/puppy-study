@@ -52,31 +52,33 @@ export default function FocusSetupScreen() {
 
   return (
     <ScreenScroll title="Ready to focus?">
-      <View style={[styles.columns, { flexDirection: portrait ? 'column' : 'row' }]}>
-        <View style={[styles.side, portrait ? styles.sidePortrait : styles.sideLandscape, compact && styles.sideCompact]}>
-          <View style={styles.floor} />
+      <View style={[styles.columns, compact && styles.columnsCompact, { flexDirection: portrait ? 'column' : 'row' }]}>
+        <View
+          style={[styles.side, compact ? styles.sideCompact : portrait ? styles.sidePortrait : styles.sideLandscape]}
+        >
+          <View style={[styles.floor, compact && styles.floorCompact]} />
           <View style={[styles.hint, portrait && styles.hintPortrait, compact && styles.hintCompact]}>
             <AppText variant="bodyLg">Pick one thing. I&apos;ll sit with you the whole time.</AppText>
           </View>
-          <PuppyAvatar activity="curious" size={compact ? 136 : portrait ? 250 : 290} />
+          <PuppyAvatar activity="curious" size={compact ? 104 : portrait ? 250 : 290} />
         </View>
 
-        <View style={styles.choices}>
-          <View style={styles.group}>
+        <View style={compact ? styles.choicesCompact : styles.choices}>
+          <View style={[styles.group, compact && styles.tight]}>
             <AppText variant="h2">What are you studying?</AppText>
-            <View accessibilityRole="radiogroup" style={styles.grid}>
+            <View accessibilityRole="radiogroup" style={[styles.grid, compact && styles.tight]}>
               {rows.map((row) => (
-                <View key={row[0]?.id} style={styles.row}>
+                <View key={row[0]?.id} style={[styles.row, compact && styles.tight]}>
                   {row.map((item) => (
                     <ChoiceTile
                       key={item.id}
                       label={item.name}
                       selected={item.id === subjectId}
                       onPress={() => setSubjectId(item.id)}
-                      height={compact ? 98 : portrait ? 122 : 146}
+                      height={compact ? 76 : portrait ? 122 : 146}
                       background={subjectColor(item.color)}
                     >
-                      <SubjectIcon icon={item.icon} size={34} />
+                      <SubjectIcon icon={item.icon} size={compact ? 26 : 34} />
                       <AppText variant="bodyLg">{item.name}</AppText>
                     </ChoiceTile>
                   ))}
@@ -85,9 +87,9 @@ export default function FocusSetupScreen() {
             </View>
           </View>
 
-          <View style={styles.group}>
+          <View style={[styles.group, compact && styles.tight]}>
             <AppText variant="h2">For how long?</AppText>
-            <View accessibilityRole="radiogroup" style={styles.row}>
+            <View accessibilityRole="radiogroup" style={[styles.row, compact && styles.tight]}>
               {SESSION_MINUTES.map((value) => (
                 <ChoiceTile
                   key={value}
@@ -95,7 +97,7 @@ export default function FocusSetupScreen() {
                   selected={value === minutes}
                   onPress={() => setChoice(value)}
                   disabled={!fitsToday(value, minutesToday, rules)}
-                  height={compact ? 88 : portrait ? 98 : 116}
+                  height={compact ? 62 : portrait ? 98 : 116}
                   background={value === minutes ? colors.selected : colors.surface}
                   outline={colors.borderSubtle}
                 >
@@ -135,18 +137,31 @@ const styles = StyleSheet.create({
   },
   sideLandscape: { width: 330, padding: space[6], paddingBottom: space[8] },
   sidePortrait: { height: 300, flexDirection: 'row', paddingHorizontal: space[10] },
-  sideCompact: { height: 156, paddingHorizontal: space[4], gap: space[3] },
+  /** Takes the height that is left, so the choices stay together. */
+  sideCompact: {
+    flexDirection: 'row',
+    minHeight: 116,
+    maxHeight: 260,
+    flexGrow: 1,
+    paddingHorizontal: space[4],
+    gap: space[3],
+    borderRadius: radius.xl,
+  },
   floor: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 96, backgroundColor: '#E6BF92' },
+  floorCompact: { height: 44 },
   hint: { padding: space[5], borderRadius: radius.lg, backgroundColor: colors.surfaceElevated },
   hintPortrait: { flexShrink: 1, maxWidth: 330 },
-  hintCompact: { padding: space[3] },
+  hintCompact: { paddingVertical: space[2], paddingHorizontal: space[3], borderRadius: radius.md },
+  columnsCompact: { gap: space[5] },
+  tight: { gap: space[2] },
   choices: { flex: 1, justifyContent: 'space-between', gap: space[5] },
+  choicesCompact: { gap: space[5] },
   group: { gap: space[3] },
   grid: { gap: space[3] },
   row: { flexDirection: 'row', gap: space[3] },
   duration: { alignItems: 'center' },
   number: { fontFamily: fonts.headingHeavy, fontSize: 36, lineHeight: 40 },
-  numberCompact: { fontSize: 26, lineHeight: 30 },
+  numberCompact: { fontSize: 22, lineHeight: 26 },
   footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space[5] },
   summary: { flexShrink: 1 },
 });

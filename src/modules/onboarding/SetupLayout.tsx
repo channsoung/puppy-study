@@ -47,11 +47,9 @@ export function SetupLayout(props: PropsWithChildren<SetupLayoutProps>) {
           key={step}
           keyboardShouldPersistTaps="handled"
           style={styles.scroll}
-          contentContainerStyle={[styles.content, { paddingHorizontal: edge }]}
+          contentContainerStyle={[styles.content, compact && styles.contentCompact, { paddingHorizontal: edge }]}
         >
-          <AppText variant="h1" style={compact && styles.titleCompact}>
-            {title}
-          </AppText>
+          <AppText variant="h1">{title}</AppText>
           {children}
         </ScrollView>
         <View style={[styles.buttons, { paddingHorizontal: edge, paddingBottom: Math.max(safe.bottom, space[5]) }]}>
@@ -75,7 +73,7 @@ const styles = StyleSheet.create({
   dotOn: { backgroundColor: colors.primary },
   scroll: { flex: 1 },
   content: { gap: space[4], paddingVertical: space[3] },
-  titleCompact: { fontSize: 28, lineHeight: 34 },
+  contentCompact: { gap: space[3], paddingVertical: space[2] },
   buttons: { flexDirection: 'row', gap: space[3], paddingTop: space[2] },
   next: { flex: 1 },
 });

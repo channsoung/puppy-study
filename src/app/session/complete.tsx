@@ -18,7 +18,7 @@ import { colors, fonts, radius, space } from '@/theme';
 export default function SessionCompleteScreen() {
   const router = useRouter();
   const { height } = useWindowDimensions();
-  const { safe } = useLayout();
+  const { compact, safe } = useLayout();
   const session = useFocusStore((state) => state.session);
   const subjects = useFocusStore((state) => state.subjects);
   const closeResult = useFocusStore((state) => state.closeResult);
@@ -38,7 +38,6 @@ export default function SessionCompleteScreen() {
   const badges = ACHIEVEMENTS.filter(({ id }) => reward?.badgeIds.includes(id));
   const opened = getOpened(getLevel(totalXp - result.creditedMinutes).level, reward?.newLevel ?? 0);
   const news = [
-
     reward?.newLevel && `You reached level ${reward.newLevel}!`,
     ...opened.map(({ word }) => `The ${word} is open! Find it at Home.`),
     reward?.goalReached && `You reached your ${reward.goalReached} minute goal!`,
@@ -52,21 +51,24 @@ export default function SessionCompleteScreen() {
   return (
     <ScrollView
       style={styles.root}
-      contentContainerStyle={[styles.content, { paddingTop: safe.top + space[6], paddingBottom: safe.bottom + space[6] }]}
+      contentContainerStyle={[
+        styles.content,
+        { paddingTop: safe.top + space[6], paddingBottom: safe.bottom + space[6] },
+      ]}
     >
-      <PuppyAvatar activity="celebrating" size={Math.min(280, height * 0.3)} />
+      <PuppyAvatar activity="celebrating" size={Math.min(compact ? 210 : 280, height * 0.3)} />
       <View>
         <AppText variant="display" style={styles.center}>
           {result.status === 'completed' ? 'Great work!' : 'Nice effort!'}
         </AppText>
-        <AppText variant="bodyLg" style={[styles.center, styles.line]}>
+        <AppText variant="bodyLg" style={[styles.center, !compact && styles.line]}>
           {failed ? "That didn't save. Please try again." : `You studied${what} for ${minutes}.`}
         </AppText>
       </View>
-      <View style={styles.reward}>
+      <View style={[styles.reward, compact && styles.rewardCompact]}>
         <View style={styles.coins}>
-          <CoinIcon size={40} />
-          <AppText style={styles.coinText}>
+          <CoinIcon size={compact ? 30 : 40} />
+          <AppText style={[styles.coinText, compact && styles.coinTextCompact]}>
             {coins > 0 ? `+${coins} ${coins === 1 ? 'coin' : 'coins'}` : 'All coins earned today'}
           </AppText>
         </View>
@@ -78,12 +80,12 @@ export default function SessionCompleteScreen() {
         ))}
         {badges.map(({ id, name, icon }) => (
           <View key={id} style={styles.badge}>
-            <BadgeIcon icon={icon} size={44} earned />
+            <BadgeIcon icon={icon} size={compact ? 34 : 44} earned />
             <AppText variant="bodyLg">New badge and trophy: {name}</AppText>
           </View>
         ))}
       </View>
-      <View style={styles.action}>
+      <View style={!compact && styles.action}>
         <Button label="Continue" onPress={() => void done()} />
       </View>
     </ScrollView>
@@ -107,6 +109,8 @@ const styles = StyleSheet.create({
   },
   coins: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space[3] },
   coinText: { fontFamily: fonts.headingHeavy, fontSize: 32, lineHeight: 42 },
+  coinTextCompact: { fontSize: 24, lineHeight: 30 },
+  rewardCompact: { width: 340, padding: space[4], borderRadius: radius.lg },
   badge: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space[3] },
   action: { minWidth: 240 },
 });

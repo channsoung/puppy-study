@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
+import { useCompact } from '@/components/useLayout';
 import { colors, fonts, radius, space } from '@/theme';
 
 import { PIN_LENGTH } from '../pin';
@@ -39,6 +40,7 @@ export function PinPad({ line, disabled = false, onEnter, onCancel }: PinPadProp
     }
   };
 
+  const compact = useCompact();
   return (
     <View style={styles.root}>
       <AppText variant="bodyLg" accessibilityLiveRegion="polite" style={styles.line}>
@@ -49,7 +51,7 @@ export function PinPad({ line, disabled = false, onEnter, onCancel }: PinPadProp
           <View key={index} style={[styles.dot, index < count && styles.filled]} />
         ))}
       </View>
-      <View style={styles.keys}>
+      <View style={[styles.keys, compact && styles.keysCompact]}>
         {KEYS.map((key) => (
           <Pressable
             key={key}
@@ -57,9 +59,16 @@ export function PinPad({ line, disabled = false, onEnter, onCancel }: PinPadProp
             accessibilityLabel={key === 'Delete' ? 'Delete last digit' : key}
             accessibilityState={{ disabled: disabled && key !== 'Cancel' }}
             onPress={() => void press(key)}
-            style={({ pressed }) => [styles.key, pressed && styles.pressed, disabled && key !== 'Cancel' && styles.disabled]}
+            style={({ pressed }) => [
+              styles.key,
+              compact && styles.keyCompact,
+              pressed && styles.pressed,
+              disabled && key !== 'Cancel' && styles.disabled,
+            ]}
           >
-            <AppText style={key.length === 1 ? styles.digit : styles.word}>{key}</AppText>
+            <AppText style={key.length === 1 ? [styles.digit, compact && styles.digitCompact] : styles.word}>
+              {key}
+            </AppText>
           </Pressable>
         ))}
       </View>
@@ -84,8 +93,11 @@ const styles = StyleSheet.create({
     borderColor: colors.borderSubtle,
     backgroundColor: colors.surfaceElevated,
   },
+  keysCompact: { width: 76 * 3 + space[2] * 2, gap: space[2] },
+  keyCompact: { width: 76, height: 56, borderRadius: radius.md },
   pressed: { backgroundColor: colors.selected },
   disabled: { opacity: 0.45 },
   digit: { fontFamily: fonts.heading, fontSize: 26, lineHeight: 34 },
+  digitCompact: { fontSize: 22, lineHeight: 28 },
   word: { fontFamily: fonts.bodyStrong },
 });

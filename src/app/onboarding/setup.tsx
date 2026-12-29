@@ -124,7 +124,11 @@ export default function SetupScreen() {
   ) => (
     <View style={styles.group}>
       <AppText variant="h2">{label}</AppText>
-      <View accessibilityRole="radiogroup" accessibilityLabel={label} style={styles.choices}>
+      <View
+        accessibilityRole="radiogroup"
+        accessibilityLabel={label}
+        style={[styles.choices, compact && styles.choicesCompact]}
+      >
         {items.map((item) => (
           <Pressable
             key={item.id}
@@ -134,7 +138,7 @@ export default function SetupScreen() {
             onPress={() => onChoose(item)}
             style={[styles.choice, compact && styles.choiceCompact, isOn(item) && styles.on]}
           >
-            <ShopArt item={item} width={compact ? 46 : 64} height={compact ? 42 : 54} />
+            <ShopArt item={item} width={compact ? 38 : 64} height={compact ? 38 : 54} />
           </Pressable>
         ))}
       </View>
@@ -183,7 +187,7 @@ export default function SetupScreen() {
             onChangeText={setNicknameDraft}
             onSubmitEditing={() => void next()}
             maxLength={MAX_NAME_LENGTH}
-            style={styles.field}
+            style={[styles.field, compact && styles.fieldCompact]}
           />
           <AppText tone="secondary">It stays on this device. You can leave it empty.</AppText>
         </>
@@ -197,7 +201,7 @@ export default function SetupScreen() {
             onChangeText={setPuppyName}
             maxLength={MAX_NAME_LENGTH}
             selectTextOnFocus
-            style={styles.field}
+            style={[styles.field, compact && styles.fieldCompact]}
           />
           {lookChoices('Fur', 'coat')}
           {lookChoices('Bandana', 'bandana')}
@@ -229,7 +233,7 @@ export default function SetupScreen() {
               onPress={() => setGiftId(item.id)}
               style={[styles.choice, styles.gift, item.id === giftId && styles.on]}
             >
-              <ShopArt item={item} width={88} height={110} />
+              <ShopArt item={item} width={compact ? 72 : 88} height={compact ? 80 : 110} />
               <AppText style={styles.giftName}>{item.name}</AppText>
             </Pressable>
           ))}
@@ -243,8 +247,11 @@ export default function SetupScreen() {
 
 const styles = StyleSheet.create({
   field: { height: 64, borderRadius: radius.lg, fontSize: 26, fontFamily: fonts.heading },
+  fieldCompact: { height: 52, borderRadius: radius.md, fontSize: 20 },
   group: { gap: space[2] },
   choices: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },
+  /** Six choices fit on one line, down to the smallest iPhone. */
+  choicesCompact: { gap: 6 },
   choice: {
     padding: space[2],
     alignItems: 'center',
@@ -253,7 +260,7 @@ const styles = StyleSheet.create({
     borderColor: colors.borderSubtle,
     backgroundColor: colors.surface,
   },
-  choiceCompact: { padding: space[1] },
+  choiceCompact: { padding: space[1], borderRadius: radius.md, borderWidth: 2 },
   on: { borderColor: colors.textPrimary, backgroundColor: colors.selected },
   gifts: { flexDirection: 'row', gap: space[3] },
   gift: { flex: 1, maxWidth: 180, paddingVertical: space[4], justifyContent: 'space-between', gap: space[2] },

@@ -29,7 +29,9 @@ export function MainNav() {
   const router = useRouter();
 
   return (
-    <View accessibilityRole="tablist" style={[
+    <View
+      accessibilityRole="tablist"
+      style={[
         styles.nav,
         compact && styles.compact,
         portrait
@@ -40,7 +42,12 @@ export function MainNav() {
               right: nav.margin,
               bottom: Math.max(safe.bottom, nav.margin),
             }
-          : { width: nav.width, left: safe.left + nav.margin, top: safe.top + nav.margin, bottom: Math.max(safe.bottom, nav.margin) },
+          : {
+              width: nav.width,
+              left: safe.left + nav.margin,
+              top: safe.top + nav.margin,
+              bottom: Math.max(safe.bottom, nav.margin),
+            },
       ]}
     >
       {!portrait && (
@@ -58,16 +65,10 @@ export function MainNav() {
             accessibilityLabel={label}
             accessibilityState={{ selected }}
             onPress={() => router.navigate(href)}
-            style={[styles.item, selected && styles.selected]}
+            style={[styles.item, compact && styles.itemCompact, selected && styles.selected]}
           >
-            <Svg width={26} height={26} viewBox="0 0 24 24" fill="none">
-              <Path
-                d={icon}
-                stroke={colors.textPrimary}
-                strokeWidth={2}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
+            <Svg width={compact ? 22 : 26} height={compact ? 22 : 26} viewBox="0 0 24 24" fill="none">
+              <Path d={icon} stroke={colors.textPrimary} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
             </Svg>
             <AppText
               numberOfLines={1}
@@ -95,7 +96,7 @@ const styles = StyleSheet.create({
   },
   compact: { padding: space[1], gap: 2 },
   /** iPhone only. There is no room for larger words, and each has a picture. */
-  labelCompact: { fontSize: 12, lineHeight: 15 },
+  labelCompact: { fontSize: 11, lineHeight: 14 },
   brand: { alignItems: 'center', gap: space[1], paddingTop: space[2], paddingBottom: space[3] },
   brandName: { fontFamily: fonts.headingHeavy, fontSize: 17, lineHeight: 19, textAlign: 'center' },
   item: {
@@ -107,6 +108,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: space[1],
   },
+  itemCompact: { minHeight: 48, gap: 2 },
   selected: { backgroundColor: colors.selected },
   selectedLabel: { fontFamily: fonts.bodyStrong },
 });

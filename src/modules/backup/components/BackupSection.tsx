@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Modal, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
+import { Dialog } from '@/components/Dialog';
 import { useFocusStore } from '@/modules/focus/store';
-import { colors, radius, space } from '@/theme';
+import { space } from '@/theme';
 
 import { applyBackup, chooseBackup, saveBackup } from '../actions';
 import { summarize, type Backup } from '../backup';
@@ -93,40 +94,22 @@ export function ConfirmRestore({
   const { createdAt, puppyName, minutes, coins } = summarize(backup);
   const made = new Date(createdAt).toLocaleDateString('en-US', { dateStyle: 'long' });
   return (
-    <Modal
-      transparent
-      animationType="fade"
-      onRequestClose={onCancel}
-      supportedOrientations={['portrait', 'portrait-upside-down', 'landscape-left', 'landscape-right']}
-    >
-      <View style={styles.backdrop}>
-        <View accessibilityViewIsModal style={styles.panel}>
-          <AppText variant="h1">Restore this backup?</AppText>
-          <AppText variant="bodyLg">
-            Made on {made}, with {puppyName}, {minutes} study minutes, and {coins} coins.
-          </AppText>
-          <AppText>
-            It replaces everything in the app now, and that can&apos;t be undone. To keep what is here, save a backup of
-            it first. Your PIN stays the same.
-          </AppText>
-          <Button label="Keep what's here" onPress={onCancel} />
-          <Button variant="secondary" label="Replace and restore" onPress={onRestore} />
-        </View>
-      </View>
-    </Modal>
+    <Dialog onClose={onCancel}>
+      <AppText variant="h1">Restore this backup?</AppText>
+      <AppText variant="bodyLg">
+        Made on {made}, with {puppyName}, {minutes} study minutes, and {coins} coins.
+      </AppText>
+      <AppText>
+        It replaces everything in the app now, and that can&apos;t be undone. To keep what is here, save a backup of it
+        first. Your PIN stays the same.
+      </AppText>
+      <Button label="Keep what's here" onPress={onCancel} />
+      <Button variant="secondary" label="Replace and restore" onPress={onRestore} />
+    </Dialog>
   );
 }
 
 const styles = StyleSheet.create({
   section: { gap: space[3] },
   buttons: { flexDirection: 'row', flexWrap: 'wrap', gap: space[3] },
-  backdrop: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(81, 65, 55, 0.45)' },
-  panel: {
-    width: '90%',
-    maxWidth: 520,
-    padding: space[8],
-    gap: space[4],
-    borderRadius: radius.xxl,
-    backgroundColor: colors.surfaceElevated,
-  },
 });
