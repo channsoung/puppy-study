@@ -32,7 +32,10 @@ One Expo SDK 58 app in TypeScript. There is no backend.
 | All database changes go through one queue (`src/database/queue.ts`) | SQLite allows one transaction at a time |
 | The Parent PIN is tied to one install | iPadOS can keep SecureStore data after an app is deleted, which would lock the parent out after reinstalling |
 | Parent Zone is one screen that starts locked | No address opens the settings without the PIN |
+| The lock screen countdown is a small native module (`modules/study-activity`) without an app group | A free Apple account may not get an app group. iOS counts down by itself |
 | Backups are plain JSON and hold no PIN | They can be read and checked, and restored on another iPad |
+| Online data is encrypted before it leaves the device (`src/modules/sync/crypto.ts`) | The service cannot read anything about a child |
+| Online storage uses plain `fetch` (`src/modules/sync/api.ts`) | Four tables and one sign-in need no extra package |
 | Microphone, Face ID, and background audio permissions are switched off in `app.json` | Libraries add them by default, and the app does not use them |
 | npm instead of pnpm | One app, and npm comes with Node |
 | Expo SDK 58 | Latest stable release when the project began |

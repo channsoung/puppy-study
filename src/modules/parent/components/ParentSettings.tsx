@@ -8,6 +8,8 @@ import { BackupSection } from '@/modules/backup/components/BackupSection';
 import { askToNotify } from '@/modules/focus/notifications';
 import { useProgressStore } from '@/modules/rewards/store';
 import { useAppStore } from '@/modules/settings/store';
+import { FamilyLists } from '@/modules/sync/components/FamilyLists';
+import { OnlineSection } from '@/modules/sync/components/OnlineSection';
 import { colors, fonts, radius, space } from '@/theme';
 
 import { RULE_CONTROLS, stepRule } from '../rules';
@@ -38,9 +40,15 @@ export function ParentSettings({ onClose, onChangePin }: { onClose: () => void; 
 
   return (
     <ScrollView
+      automaticallyAdjustKeyboardInsets
+      keyboardShouldPersistTaps="handled"
       contentContainerStyle={[
         styles.content,
-        { paddingTop: safe.top + space[6], paddingBottom: safe.bottom + space[8], paddingHorizontal: compact ? space[4] : portrait ? 28 : 40 },
+        {
+          paddingTop: safe.top + space[6],
+          paddingBottom: safe.bottom + space[8],
+          paddingHorizontal: compact ? space[4] : portrait ? 28 : 40,
+        },
       ]}
     >
       <View style={styles.header}>
@@ -48,6 +56,8 @@ export function ParentSettings({ onClose, onChangePin }: { onClose: () => void; 
         <Button variant="secondary" label={`Back to ${puppyName}'s room`} onPress={onClose} />
       </View>
       {failed && <AppText>That didn&apos;t save. Please try again.</AppText>}
+
+      <FamilyLists />
 
       <View style={[styles.columns, { flexDirection: portrait ? 'column-reverse' : 'row' }]}>
         <View style={!portrait && styles.wide}>
@@ -115,6 +125,7 @@ export function ParentSettings({ onClose, onChangePin }: { onClose: () => void; 
               </View>
             ))}
           </View>
+          <OnlineSection />
           <BackupSection />
           <View style={styles.pin}>
             <AppText variant="h2">PIN</AppText>
@@ -137,7 +148,17 @@ function Label({ label, help }: { label: string; help: string }) {
   );
 }
 
-function Step({ sign, label, disabled, onPress }: { sign: string; label: string; disabled: boolean; onPress: () => void }) {
+function Step({
+  sign,
+  label,
+  disabled,
+  onPress,
+}: {
+  sign: string;
+  label: string;
+  disabled: boolean;
+  onPress: () => void;
+}) {
   return (
     <Pressable
       accessibilityRole="button"
@@ -155,7 +176,13 @@ function Step({ sign, label, disabled, onPress }: { sign: string; label: string;
 const styles = StyleSheet.create({
   strong: { fontFamily: fonts.bodyStrong },
   content: { gap: space[6] },
-  header: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: space[3] },
+  header: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: space[3],
+  },
   columns: { gap: space[10] },
   wide: { flex: 1.3 },
   narrow: { flex: 1 },

@@ -60,21 +60,36 @@ export function BackupSection() {
     <View style={styles.section}>
       <AppText variant="h2">Backup</AppText>
       <AppText tone="secondary">
-        Deleting the app deletes everything in it. Choose &quot;Save to Files&quot;, and pick iCloud Drive to keep a copy
-        off this device.
+        Deleting the app deletes everything in it. Choose &quot;Save to Files&quot;, and pick iCloud Drive to keep a
+        copy off this device.
       </AppText>
       <View style={styles.buttons}>
         <Button label="Save a backup" disabled={busy} onPress={() => void save()} />
-        <Button variant="secondary" label="Restore a backup" disabled={busy || studying} onPress={() => void choose()} />
+        <Button
+          variant="secondary"
+          label="Restore a backup"
+          disabled={busy || studying}
+          onPress={() => void choose()}
+        />
       </View>
       {studying && <AppText>Finish the study session before restoring.</AppText>}
       {message !== '' && <AppText accessibilityLiveRegion="polite">{message}</AppText>}
-      {chosen && <ConfirmRestore backup={chosen} onCancel={() => setChosen(null)} onRestore={() => void restore(chosen)} />}
+      {chosen && (
+        <ConfirmRestore backup={chosen} onCancel={() => setChosen(null)} onRestore={() => void restore(chosen)} />
+      )}
     </View>
   );
 }
 
-function ConfirmRestore({ backup, onCancel, onRestore }: { backup: Backup; onCancel: () => void; onRestore: () => void }) {
+export function ConfirmRestore({
+  backup,
+  onCancel,
+  onRestore,
+}: {
+  backup: Backup;
+  onCancel: () => void;
+  onRestore: () => void;
+}) {
   const { createdAt, puppyName, minutes, coins } = summarize(backup);
   const made = new Date(createdAt).toLocaleDateString('en-US', { dateStyle: 'long' });
   return (
@@ -91,8 +106,8 @@ function ConfirmRestore({ backup, onCancel, onRestore }: { backup: Backup; onCan
             Made on {made}, with {puppyName}, {minutes} study minutes, and {coins} coins.
           </AppText>
           <AppText>
-            It replaces everything in the app now, and that can&apos;t be undone. To keep what is here, save a backup of it
-            first. Your PIN stays the same.
+            It replaces everything in the app now, and that can&apos;t be undone. To keep what is here, save a backup of
+            it first. Your PIN stays the same.
           </AppText>
           <Button label="Keep what's here" onPress={onCancel} />
           <Button variant="secondary" label="Replace and restore" onPress={onRestore} />

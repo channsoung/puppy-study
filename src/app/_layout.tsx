@@ -9,6 +9,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ProblemScreen } from '@/components/ProblemScreen';
 import { loadSavedData } from '@/modules/loadSavedData';
+import { useSync } from '@/modules/sync/useSync';
 import { useFocusStore } from '@/modules/focus/store';
 import { useRoomStore } from '@/modules/room/store';
 import { useAppStore } from '@/modules/settings/store';
@@ -49,6 +50,8 @@ export default function RootLayout() {
   useEffect(() => {
     if (ready) void SplashScreen.hideAsync();
   }, [ready]);
+
+  useSync(ready && !broken);
 
   if (!ready) return null;
 

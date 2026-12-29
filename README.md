@@ -1,7 +1,8 @@
 # Puppy Study
 
 A cozy iPad study companion for children, with a Corgi puppy named Coco.
-It works offline, has no ads or accounts, and keeps its data on the device. It also works on an iPhone.
+It works offline, has no ads, and keeps its data on the device. A parent can turn on an encrypted
+[online backup and shared to-do list](docs/SYNC_DESIGN.md). It also works on an iPhone.
 
 **Status:** Version 1.3.0. Phases 0 to 10 are built, and the last device checks are waiting. See the [roadmap](docs/DEVELOPMENT_ROADMAP.md).
 

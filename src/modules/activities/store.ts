@@ -46,6 +46,6 @@ export const useTaskStore = create<TaskState>((set) => {
       return clean !== null && change((db) => addTask(db, clean, subjectId, Date.now()));
     },
     setDone: (id, done) => change((db) => setTaskDone(db, id, done, Date.now())),
-    clear: (id) => change((db) => clearTask(db, id)),
+    clear: (id) => change((db) => clearTask(db, id, Date.now())),
   };
 });

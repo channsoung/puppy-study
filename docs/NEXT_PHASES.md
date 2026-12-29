@@ -26,7 +26,7 @@ each phase before it starts, and the order can change.
 | 8 | Coco's wardrobe, wallpapers, and 15 items | Built |
 | 9 | 15 more items, and items that react | Built |
 | 10 | A garden, and study trophies | Built |
-| 11 | Cloud backup and sync | Being discussed |
+| 11 | Cloud backup and sync | Steps 1 and 2 built |
 | 12 | Better timer, to-do list, and calendar | Being discussed |
 | 13 | Flashcards | Being discussed |
 
@@ -61,8 +61,8 @@ All art is original. Avatar World is a reference for variety only.
 
 ## Phase 11: Cloud backup and sync
 
-Supabase is the first choice to evaluate. Suggested in three steps, each useful
-without the next:
+Steps 1 and 2 are built. How it works and how to set it up is in
+[online family](SYNC_DESIGN.md). The three steps:
 
 1. **Automatic backup.** The app sends its existing backup file after a session,
    and keeps several recent copies.

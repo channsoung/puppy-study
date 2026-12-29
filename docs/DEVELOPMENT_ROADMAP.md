@@ -123,6 +123,30 @@ From Phase 6, "See every pose" is only in development builds.
       are the same after closing the app.
 - [ ] A new badge shows its trophy on the result screen.
 
+## Phase 11 checks on the iPad and an iPhone
+
+First set up the [online storage](SYNC_DESIGN.md).
+
+- [ ] On the child's device, turn on Online family, save the code, and choose "A child
+      studies here". It says when it last synced.
+- [ ] On the parent's phone, sign in, paste the code, and choose "Only a parent". The
+      child's list appears.
+- [ ] Add, edit, move, and remove tasks on the phone. The child's device shows them the
+      next time the app is opened.
+- [ ] In airplane mode, the child can still study and tick tasks. They sync later.
+- [ ] Under Earlier backups, today is listed.
+
+## Lock screen countdown checks
+
+When SideStore asks about app extensions, keep them. The countdown is one, and it uses
+one more of the free account's 10 App IDs a week.
+
+- [ ] Start a session and lock the device. The lock screen shows the subject and counts down.
+- [ ] On an iPhone with a Dynamic Island, it also counts down there.
+- [ ] Pause and lock. It says Paused, and the time stands still. Resume continues it.
+- [ ] When time is up, the message arrives, and the countdown says Done.
+- [ ] Open the app. The countdown goes away.
+
 ## Next
 
-Phases 11 to 13 are planned in [next phases](NEXT_PHASES.md). None has started.
+Phase 11 step 3, and Phases 12 and 13, are planned in [next phases](NEXT_PHASES.md).

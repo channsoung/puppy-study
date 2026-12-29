@@ -61,7 +61,7 @@ SQLite file: `puppy-study.db`. The schema version is stored in
 
 | Table | Change |
 | --- | --- |
-| `tasks` | `id`, `title`, `subject_id`, `completed_at`, `created_at` |
+| `tasks` | `id`, `title`, `subject_id`, `completed_at`, `created_at`, `sync_id`, `position`, `edited_at`, `done_edited_at`, `removed` |
 | `app_settings` | Adds `notifications_enabled` |
 | `app_profile` | Adds `install_id`, a random ID made on each install |
 

@@ -7,6 +7,7 @@ import { getProfile } from './repositories/profile';
 import { getCoinBalance, getProgressSummary, getTotalXp, settleSessions } from './repositories/rewards';
 import { getLayout, getOwnedItems } from './repositories/room';
 import { getSettings } from './repositories/settings';
+import { getTasks } from './repositories/tasks';
 import { createTestDatabase } from './testDatabase';
 import type { Database } from './types';
 
@@ -52,9 +53,15 @@ const USE: ((db: Database) => Promise<unknown>)[] = [
     await db.runAsync("INSERT INTO inventory (catalog_item_id, acquired_at) VALUES ('ball', 'x')", []);
     await db.runAsync('UPDATE room_layout SET x = 0.25, flipped = 1 WHERE id = 1', []);
   },
+  (db) =>
+    db.runAsync(
+      `INSERT INTO tasks (title, subject_id, completed_at, created_at)
+       VALUES ('First', 'math', NULL, '2027-01-01T00:00:00.000Z'), ('Second', 'math', NULL, 'x'), ('Done', 'math', 'x', 'x')`,
+      [],
+    ),
 ];
 
-test.each([1, 2, 3, 4, 5, 6])('updating straight from version %i keeps everything', async (version) => {
+test.each([1, 2, 3, 4, 5, 6, 7])('updating straight from version %i keeps everything', async (version) => {
   const db = createTestDatabase();
   for (let step = 1; step <= version; step += 1) {
     await migrate(db, migrations.slice(0, step));
@@ -76,6 +83,8 @@ test.each([1, 2, 3, 4, 5, 6])('updating straight from version %i keeps everythin
   expect(owned.length - trophies.length).toBe(version >= 4 ? 4 : 3);
   expect((await getLayout(db)).every(({ room }) => room === 'bedroom')).toBe(true);
   if (version >= 4) expect((await getLayout(db)).some(({ x, flipped }) => x === 0.25 && flipped)).toBe(true);
+  // The order from before lists had an order: newest first, then finished ones.
+  expect((await getTasks(db)).map(({ title }) => title)).toEqual(version >= 5 ? ['Second', 'First', 'Done'] : []);
   expect(await db.getAllAsync('PRAGMA foreign_key_check', [])).toEqual([]);
 });
 
