@@ -1,6 +1,6 @@
 import { CATALOG, findItem } from './catalog';
 import { getItemX, getRoomView, getSavedX } from './geometry';
-import { COCO_DEPTH, fromSaved, getDepth, keepInRoom, placeNew, toSaved } from './layout';
+import { COCO_DEPTH, fromSaved, getDepth, keepInRoom, placeInRoom, placeNew, toSaved } from './layout';
 
 const corners = [-9999, 9999];
 const screens: [string, number, number][] = [
@@ -15,19 +15,40 @@ test('every catalog item starts inside its zone, with its own ID', () => {
 });
 
 test.each(screens)('%s: an item dragged to any corner stays in view in both orientations', (_name, long, short) => {
-  for (const [width, height] of [[long, short], [short, long]] as const) {
+  for (const [width, height] of [
+    [long, short],
+    [short, long],
+  ] as const) {
     const view = getRoomView(width, height);
     for (const item of CATALOG) {
       for (const cornerX of corners) {
         for (const cornerY of corners) {
           const { x, y } = keepInRoom(item, cornerX, cornerY);
-          const left = getItemX(x, item.width, height > width);
+          const left = getItemX(x, item.width, view);
           expect(left).toBeGreaterThanOrEqual(view.x);
           expect(left + item.width).toBeLessThanOrEqual(view.x + width / view.scale);
           expect(y).toBeGreaterThanOrEqual(view.y);
           expect(y + item.height).toBeLessThanOrEqual(view.y + height / view.scale);
         }
       }
+    }
+  }
+});
+
+test.each([
+  [375, 667],
+  [390, 844],
+  [440, 956],
+])('iPhone %i × %i: every item stays in view', (width, height) => {
+  const view = getRoomView(width, height);
+  for (const item of CATALOG) {
+    for (const corner of corners) {
+      const { x, y } = keepInRoom(item, corner, corner);
+      const left = getItemX(x, item.width, view);
+      expect(left).toBeGreaterThanOrEqual(view.x);
+      expect(left + item.width).toBeLessThanOrEqual(view.x + width / view.scale);
+      expect(y).toBeGreaterThanOrEqual(view.y);
+      expect(y + item.height).toBeLessThanOrEqual(view.y + height / view.scale);
     }
   }
 });
@@ -41,8 +62,11 @@ test('pictures stay on the wall and furniture stays on the floor', () => {
 
 test('dropping an item in portrait saves a place that comes back the same', () => {
   for (const item of CATALOG) {
-    for (const x of [246, 500, 1034 - item.width]) {
-      expect(getItemX(getSavedX(x, item.width, true), item.width, true)).toBeCloseTo(x);
+    for (const view of [getRoomView(834, 1194), getRoomView(390, 844)]) {
+      for (const x of [view.safe.from, 500, view.safe.to - item.width]) {
+        if (x > view.safe.to - item.width) continue;
+        expect(getItemX(getSavedX(x, item.width, view), item.width, view)).toBeCloseTo(x);
+      }
     }
   }
 });
@@ -75,4 +99,17 @@ test('rugs and pictures are behind, and lower things are in front', () => {
   expect(depth('desk')).toBeLessThan(depth('chair'));
   expect(depth('desk')).toBeLessThan(COCO_DEPTH);
   expect(depth('ball')).toBeGreaterThan(COCO_DEPTH);
+});
+
+test('a new item uses its usual place, or an empty spot when something is there', () => {
+  const robot = findItem('robot')!;
+  const plant = findItem('plant')!;
+  expect(placeInRoom(robot, [])).toEqual(placeNew(robot));
+
+  const inTheWay = { ...placeNew(plant), x: robot.x, y: robot.y };
+  const spot = placeInRoom(robot, [inTheWay]);
+  const apart =
+    spot.x + robot.width <= inTheWay.x || spot.x >= inTheWay.x + plant.width || spot.y + robot.height <= inTheWay.y;
+  expect(apart).toBe(true);
+  expect(spot).toMatchObject(keepInRoom(robot, spot.x, spot.y));
 });

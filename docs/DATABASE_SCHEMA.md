@@ -68,6 +68,20 @@ SQLite file: `puppy-study.db`. The schema version is stored in
 The Parent PIN is not in the database. Its salted hash is in SecureStore, next to
 the `install_id` it belongs to.
 
+## Version 6
+
+| Table | Change |
+| --- | --- |
+| `app_profile` | Adds `child_id`, `nickname`, `personalized_at`, `coat`, `bandana`, `hat`, `glasses`, `neck`, `wall`, `floor` |
+| `study_subjects` | Adds `favorite` |
+
+- `child_id` is a permanent random ID for the child. Backups keep it, unlike
+  `install_id`. It is for sync and several children later.
+- `personalized_at` is empty until setup is finished. Setting it gives the gift
+  in the same transaction, so there is only ever one gift.
+- Looks are IDs from `src/modules/look/options.ts`. Never change or reuse one.
+- Clothes, wallpapers, and floors that are bought are rows in `inventory`.
+
 ## Backups
 
 A backup is a JSON file with every row of every table, plus the schema version.

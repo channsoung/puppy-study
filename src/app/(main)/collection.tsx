@@ -1,164 +1,182 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { ScreenScroll } from '@/components/ScreenScroll';
 import { useLayout } from '@/components/useLayout';
+import { useLookStore } from '@/modules/look/store';
 import { useProgressStore } from '@/modules/rewards/store';
-import { CATALOG } from '@/modules/room/catalog';
-import { fitItem, ItemArt } from '@/modules/room/components/ItemArt';
+import { findItem } from '@/modules/room/catalog';
+import { RoomScene } from '@/modules/room/components/RoomScene';
+import { placeInRoom } from '@/modules/room/layout';
 import { useRoomStore } from '@/modules/room/store';
+import { ShopArt } from '@/modules/shop/components/ShopArt';
+import { isInUse, SHOP_TABS, tryOn, type ShopItem } from '@/modules/shop/shop';
 import { colors, fonts, radius, space } from '@/theme';
 
-const TABS = [
-  { id: 'all', label: 'All' },
-  { id: 'furniture', label: 'Furniture' },
-  { id: 'decoration', label: 'Decorations' },
-] as const;
-const PER_ROW = 3;
+const [FIRST_TAB] = SHOP_TABS;
 
+/** Everything there is to get and wear. The picture shows the chosen thing in the child's own room. */
 export default function CollectionScreen() {
   const router = useRouter();
-  const { portrait } = useLayout();
+  const { height } = useWindowDimensions();
+  const { portrait, compact, content } = useLayout();
   const coins = useProgressStore((state) => state.coins);
   const { owned, placements, buy } = useRoomStore();
+  const { look, change } = useLookStore();
 
-  const [tab, setTab] = useState<(typeof TABS)[number]['id']>('all');
-  // Starts on the first thing there is still to get.
-  const [chosenId, setChosenId] = useState(() => (CATALOG.find(({ id }) => !owned.includes(id)) ?? CATALOG[0])?.id);
-  const [buying, setBuying] = useState(false);
+  const has = (item: ShopItem) => item.price === null || owned.includes(item.id);
+  /** Starts on the first thing there is still to get. */
+  const firstIn = (items: readonly ShopItem[]) => items.find((item) => !has(item)) ?? items[0];
+
+  const [tabId, setTabId] = useState(FIRST_TAB?.id);
+  const tab = SHOP_TABS.find(({ id }) => id === tabId) ?? FIRST_TAB;
+  const [chosenId, setChosenId] = useState(() => firstIn(FIRST_TAB?.items ?? [])?.id);
+  const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
 
-  const chosen = CATALOG.find(({ id }) => id === chosenId);
-  if (!chosen) return null;
+  const chosen = tab?.items.find(({ id }) => id === chosenId);
+  if (!tab || !chosen) return null;
 
-  const isOwned = owned.includes(chosen.id);
+  const isOwned = has(chosen);
   const inRoom = placements.some(({ itemId }) => itemId === chosen.id);
+  const inUse = isOwned && isInUse(look, chosen);
   const price = chosen.price ?? 0;
   const missing = isOwned ? 0 : Math.max(0, price - coins);
 
-  const note = failed
-    ? "That didn't work. Your coins are safe. Please try again."
-    : isOwned
-      ? inRoom
-        ? "It's in your room."
-        : "It's yours. Where should it go?"
-      : missing > 0
-        ? `Save ${missing} more to bring it home.`
-        : 'You have enough coins for this.';
+  const getNote = () => {
+    if (failed) return "That didn't work. Your coins are safe. Please try again.";
+    if (missing > 0) return `Save ${missing} more to bring it home.`;
+    if (!isOwned) return 'You have enough coins for this.';
+    if (chosen.kind === 'item') return inRoom ? "It's in your room." : "It's yours. Where should it go?";
+    if (chosen.kind === 'wall' || chosen.kind === 'floor')
+      return inUse ? "It's in your room." : 'Shall we use this one?';
+    return inUse ? 'It looks lovely!' : 'Shall we try it?';
+  };
+
+  const getLabel = () => {
+    if (!isOwned) return `Get for ${price} coins`;
+    if (chosen.kind === 'item') return inRoom ? 'Move it' : 'Put in room';
+    if (chosen.kind === 'wear') return inUse ? 'Take it off' : 'Wear it';
+    return inUse ? 'Using it' : 'Use it';
+  };
 
   const act = async () => {
-    if (isOwned) {
+    if (isOwned && chosen.kind === 'item') {
       router.replace({ pathname: '/room/arrange', params: { item: chosen.id } });
       return;
     }
-    setBuying(true);
-    setFailed((await buy(chosen.id)) === 'failed');
-    setBuying(false);
+    setBusy(true);
+    if (!isOwned) setFailed((await buy(chosen.id)) === 'failed');
+    else if (chosen.kind === 'wear' && inUse) setFailed(!(await change({ [chosen.slot]: null })));
+    else setFailed(!(await change(tryOn(look, chosen))));
+    setBusy(false);
   };
 
-  const shown = CATALOG.filter(({ type }) => tab === 'all' || type === tab);
-  const rows = Array.from({ length: Math.ceil(shown.length / PER_ROW) }, (_, row) =>
-    shown.slice(row * PER_ROW, (row + 1) * PER_ROW),
+  const choose = (item: ShopItem | undefined) => {
+    setChosenId(item?.id);
+    setFailed(false);
+  };
+
+  const roomItem = chosen.kind === 'item' ? findItem(chosen.id) : undefined;
+  const forCoco = chosen.kind === 'wear' || chosen.kind === 'coat' || chosen.kind === 'bandana';
+  const size = compact
+    ? { width: 140, height: 190 }
+    : portrait
+      ? { width: 330, height: 270 }
+      : { width: 330, height: Math.min(440, Math.max(180, height - content.top - content.bottom - 280)) };
+
+  const perRow = compact ? 2 : 3;
+  const rows = Array.from({ length: Math.ceil(tab.items.length / perRow) }, (_, row) =>
+    tab.items.slice(row * perRow, (row + 1) * perRow),
+  );
+
+  const picture = (
+    <View style={[styles.panel, portrait && styles.panelPortrait]}>
+      <RoomScene
+        activity={forCoco ? 'happy' : 'idle'}
+        placements={roomItem && !inRoom ? [...placements, placeInRoom(roomItem, placements)] : placements}
+        look={tryOn(look, chosen)}
+        preview={{ ...size, show: forCoco ? 'close' : 'room' }}
+      />
+      <View style={[styles.details, portrait && styles.detailsPortrait, compact && styles.detailsCompact]}>
+        <AppText variant="h2" style={!compact && styles.name}>
+          {chosen.name}
+        </AppText>
+        <AppText accessibilityLiveRegion="polite">{getNote()}</AppText>
+        <Button
+          label={getLabel()}
+          disabled={missing > 0 || busy || (inUse && chosen.kind !== 'wear')}
+          onPress={() => void act()}
+        />
+      </View>
+    </View>
   );
 
   return (
-    <ScreenScroll title="Collection">
-      <View style={[styles.columns, { flexDirection: portrait ? 'column' : 'row' }]}>
-        <View style={[styles.panel, !portrait && styles.panelLandscape]}>
-          <View style={[styles.stage, portrait ? styles.stagePortrait : styles.stageLandscape]}>
-            <View style={styles.floor} />
-            <ItemArt itemId={chosen.id} {...fitItem(chosen.id, 270, portrait ? 150 : 330)} />
-          </View>
-          <View style={styles.details}>
-            <AppText variant="h2" style={styles.name}>
-              {chosen.name}
-            </AppText>
-            <AppText accessibilityLiveRegion="polite">{note}</AppText>
-            <Button
-              label={isOwned ? (inRoom ? 'Move it' : 'Put in room') : `Get for ${price} coins`}
-              disabled={missing > 0 || buying}
-              onPress={() => void act()}
-            />
-          </View>
-        </View>
-
-        <View style={styles.shop}>
-          <View accessibilityRole="radiogroup" accessibilityLabel="Show" style={styles.tabs}>
-            {TABS.map(({ id, label }) => (
-              <Pressable
-                key={id}
-                accessibilityRole="radio"
-                accessibilityLabel={label}
-                accessibilityState={{ checked: tab === id }}
-                onPress={() => setTab(id)}
-                style={[styles.tab, tab === id && styles.tabOn]}
-              >
-                <AppText style={styles.strong}>{label}</AppText>
-              </Pressable>
+    <ScreenScroll title="Collection" aside={picture}>
+      <View accessibilityRole="radiogroup" accessibilityLabel="Show" style={styles.tabs}>
+        {SHOP_TABS.map(({ id, label, items }) => (
+          <Pressable
+            key={id}
+            accessibilityRole="radio"
+            accessibilityLabel={label}
+            accessibilityState={{ checked: tab.id === id }}
+            onPress={() => {
+              setTabId(id);
+              choose(firstIn(items));
+            }}
+            style={[styles.tab, compact && styles.tabCompact, tab.id === id && styles.tabOn]}
+          >
+            <AppText style={styles.strong}>{label}</AppText>
+          </Pressable>
+        ))}
+      </View>
+      <View style={styles.rows}>
+        {rows.map((row) => (
+          <View key={row[0]?.id} style={styles.row}>
+            {row.map((item) => {
+              const status = isInUse(look, item) ? 'Using it' : has(item) ? 'Yours' : `${item.price} coins`;
+              return (
+                <Pressable
+                  key={item.id}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${item.name}, ${status}`}
+                  accessibilityState={{ selected: item.id === chosen.id }}
+                  onPress={() => choose(item)}
+                  style={[styles.tile, item.id === chosen.id && styles.tileOn]}
+                >
+                  <View style={styles.thumb}>
+                    <ShopArt item={item} width={120} height={92} />
+                  </View>
+                  <AppText style={[styles.strong, styles.center]}>{item.name}</AppText>
+                  <AppText tone="secondary">{status}</AppText>
+                </Pressable>
+              );
+            })}
+            {/* Keeps the last row's tiles the same width. */}
+            {Array.from({ length: perRow - row.length }, (_, index) => (
+              <View key={index} style={styles.gap} />
             ))}
           </View>
-          {rows.map((row) => (
-            <View key={row[0]?.id} style={styles.row}>
-              {row.map((item) => {
-                const status = owned.includes(item.id) ? 'Yours' : `${item.price} coins`;
-                return (
-                  <Pressable
-                    key={item.id}
-                    accessibilityRole="button"
-                    accessibilityLabel={`${item.name}, ${status}`}
-                    accessibilityState={{ selected: item.id === chosen.id }}
-                    onPress={() => {
-                      setChosenId(item.id);
-                      setFailed(false);
-                    }}
-                    style={[styles.tile, item.id === chosen.id && styles.tileOn]}
-                  >
-                    <View style={styles.thumb}>
-                      <ItemArt itemId={item.id} {...fitItem(item.id, 130, 100)} />
-                    </View>
-                    <AppText style={[styles.strong, styles.center]}>{item.name}</AppText>
-                    <AppText tone="secondary">{status}</AppText>
-                  </Pressable>
-                );
-              })}
-              {/* Keeps the last row's tiles the same width. */}
-              {Array.from({ length: PER_ROW - row.length }, (_, index) => (
-                <View key={index} style={styles.gap} />
-              ))}
-            </View>
-          ))}
-        </View>
+        ))}
       </View>
     </ScreenScroll>
   );
 }
 
 const styles = StyleSheet.create({
-  columns: { flexGrow: 1, gap: space[6] },
   strong: { fontFamily: fonts.bodyStrong },
   center: { textAlign: 'center' },
-  panel: { overflow: 'hidden', borderRadius: radius.xxl, backgroundColor: colors.wall },
-  panelLandscape: { width: 330 },
-  stage: { alignItems: 'center', justifyContent: 'flex-end', paddingBottom: space[6] },
-  stageLandscape: { flex: 1, minHeight: 370 },
-  stagePortrait: { height: 200 },
-  floor: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    height: 84,
-    borderTopWidth: 8,
-    borderColor: colors.background,
-    backgroundColor: '#E6BF92',
-  },
-  details: { padding: space[6], gap: space[3], backgroundColor: colors.surface },
+  panel: { overflow: 'hidden', borderRadius: radius.xxl, backgroundColor: colors.surface },
+  panelPortrait: { flexDirection: 'row' },
+  details: { padding: space[6], gap: space[3] },
+  detailsPortrait: { flex: 1, justifyContent: 'center' },
+  detailsCompact: { padding: space[4], gap: space[2] },
   name: { fontSize: 25, lineHeight: 31 },
-  shop: { flex: 1, gap: space[3] },
-  tabs: { flexDirection: 'row', gap: space[2] },
+  tabs: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },
   tab: {
     height: 48,
     paddingHorizontal: space[5],
@@ -168,12 +186,15 @@ const styles = StyleSheet.create({
     borderColor: colors.borderSubtle,
     backgroundColor: colors.surface,
   },
+  tabCompact: { height: 44, paddingHorizontal: space[4] },
   tabOn: { borderColor: colors.primaryEdge, backgroundColor: colors.selected },
+  rows: { gap: space[3] },
   row: { flexDirection: 'row', gap: space[3] },
   tile: {
     flex: 1,
-    height: 190,
+    minHeight: 190,
     paddingVertical: space[3],
+    paddingHorizontal: space[2],
     alignItems: 'center',
     borderRadius: radius.xl,
     borderWidth: 3,
@@ -181,6 +202,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   tileOn: { borderColor: colors.outline },
-  thumb: { flex: 1, justifyContent: 'center' },
+  thumb: { flex: 1, minHeight: 100, justifyContent: 'center' },
   gap: { flex: 1 },
 });

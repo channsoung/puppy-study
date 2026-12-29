@@ -1324,6 +1324,8 @@ prototype:
 When revisiting these, evaluate privacy, child safety, maintenance cost,
 and whether the feature improves the core study experience.
 
+Plans for several of these are in `docs/NEXT_PHASES.md`.
+
 ------------------------------------------------------------------------
 
 ## 19. Definition of a Successful First Prototype

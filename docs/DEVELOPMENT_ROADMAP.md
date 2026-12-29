@@ -13,6 +13,8 @@ owner's approval before the next begins.
 | 4 | Room customization | Built. iPad checks waiting |
 | 5 | Tasks, Parent Zone, and backup | Built. iPad checks waiting |
 | 6 | Polish and release | Built. iPad checks waiting |
+| 7 | Setup and personalization | Built. Device checks waiting |
+| 8 | Wardrobe, wallpapers, and 15 items | Built. Device checks waiting |
 
 ## Phase 0 checks on the iPad
 
@@ -87,7 +89,20 @@ From Phase 6, "See every pose" is only in development builds.
 - [ ] Sounds are soft, stay quiet when muted, and do not stop music.
 - [ ] Installing this version over an earlier one keeps everything.
 
-## After version 1.0.0
+## Phase 7 and 8 checks on the iPad and an iPhone
 
-- More shop items. The first six last about two weeks.
-- Other ideas are in the master brief's later additions.
+- [ ] Installing over an earlier version opens setup once, without the grown-ups
+      step, and coins, items, and progress are all still there.
+- [ ] A new install goes through all six steps, and the gift is in the room.
+- [ ] The keyboard does not cover the nickname or puppy's name.
+- [ ] On an iPhone, every screen fits, and nothing is under the camera or the
+      bar at the bottom.
+- [ ] Coco's clothes look right in every pose and move with the head.
+- [ ] Buying clothes, a wallpaper, and an item takes the right number of coins,
+      once.
+- [ ] The room stays smooth with many items in it.
+- [ ] Changing the nickname, favorites, and Coco's look later works.
+
+## Next
+
+Phases 9 to 13 are planned in [next phases](NEXT_PHASES.md). None has started.

@@ -17,7 +17,7 @@ import { colors, fonts, radius, space } from '@/theme';
 
 export default function ActivitiesScreen() {
   const router = useRouter();
-  const { portrait } = useLayout();
+  const { portrait, compact } = useLayout();
   const subjects = useFocusStore((state) => state.subjects);
   const { tasks, add, setDone, clear } = useTaskStore();
   const [title, setTitle] = useState('');
@@ -54,7 +54,7 @@ export default function ActivitiesScreen() {
             onChangeText={setTitle}
             onSubmitEditing={() => void submit()}
             maxLength={MAX_TASK_LENGTH}
-            style={styles.field}
+            style={[styles.field, compact && styles.fieldCompact]}
           />
           <Button label="Add" disabled={adding || cleanTaskTitle(title) === null} onPress={() => void submit()} />
         </View>
@@ -79,7 +79,7 @@ export default function ActivitiesScreen() {
         {failed && <AppText>That didn&apos;t save. Please try again.</AppText>}
       </View>
 
-      <View style={styles.list}>
+      <View style={[styles.list, compact && styles.listCompact]}>
         {tasks.length === 0 && (
           <AppText variant="bodyLg" style={styles.empty}>
             Nothing to do right now. Add something above when you&apos;re ready.
@@ -88,7 +88,7 @@ export default function ActivitiesScreen() {
         {tasks.map((task, index) => {
           const subject = subjects.find(({ id }) => id === task.subjectId);
           return (
-            <View key={task.id} style={[styles.task, index > 0 && styles.line]}>
+            <View key={task.id} style={[styles.task, index > 0 && styles.line, compact && styles.taskCompact]}>
               <Pressable
                 accessibilityRole="checkbox"
                 accessibilityLabel={task.title}
@@ -103,11 +103,11 @@ export default function ActivitiesScreen() {
                   )}
                 </Svg>
               </Pressable>
-              <AppText variant="bodyLg" style={[styles.title, task.done && styles.done]}>
+              <AppText variant="bodyLg" style={[styles.title, compact && styles.titleCompact, task.done && styles.done]}>
                 {task.title}
               </AppText>
               {subject && (
-                <View style={[styles.tag, { backgroundColor: subjectColor(subject.color) }]}>
+                <View style={[styles.tag, compact && styles.tagCompact, { backgroundColor: subjectColor(subject.color) }]}>
                   <AppText style={styles.strong}>{subject.name}</AppText>
                 </View>
               )}
@@ -148,6 +148,7 @@ const styles = StyleSheet.create({
   form: { gap: space[3] },
   row: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
   field: { flex: 1, minWidth: 0 },
+  fieldCompact: { fontSize: 17, paddingHorizontal: space[4] },
   subjects: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },
   subject: {
     height: 48,
@@ -167,6 +168,11 @@ const styles = StyleSheet.create({
   },
   empty: { paddingVertical: space[10], textAlign: 'center' },
   task: { minHeight: 80, paddingVertical: space[3], flexDirection: 'row', alignItems: 'center', gap: space[3] },
+  listCompact: { paddingHorizontal: space[4] },
+  /** The subject and button go below the words. */
+  taskCompact: { flexWrap: 'wrap', rowGap: space[1] },
+  titleCompact: { flexBasis: '70%' },
+  tagCompact: { marginLeft: 60, marginRight: 'auto' },
   line: { borderTopWidth: 1.5, borderColor: colors.borderSubtle },
   check: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   title: { flex: 1 },

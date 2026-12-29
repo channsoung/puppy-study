@@ -95,7 +95,7 @@ export default function ActiveSessionScreen() {
             <AppText variant="h2">{running ? (subject?.name ?? 'Study time') : 'Paused'}</AppText>
           </View>
           <Countdown seconds={getRemainingSeconds(session, time)} fontSize={Math.min(164, width * 0.24, height * 0.2)} />
-          <View style={styles.track}>
+          <View style={[styles.track, { width: Math.min(440, width - space[6] * 2) }]}>
             <View style={[styles.fill, { width: `${(elapsed / session.targetSeconds) * 100}%` }]} />
           </View>
         </View>
@@ -147,8 +147,6 @@ const styles = StyleSheet.create({
   clock: { alignItems: 'center' },
   subject: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
   track: {
-    width: 440,
-    maxWidth: '100%',
     height: 14,
     borderRadius: radius.full,
     backgroundColor: colors.surface,

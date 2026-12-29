@@ -1,5 +1,5 @@
 import type { PropsWithChildren } from 'react';
-import { KeyboardAvoidingView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { Logo } from '@/components/Logo';
@@ -12,7 +12,8 @@ import { Meadow } from './Meadow';
 
 /** Words beside Coco in landscape, and below Coco in portrait. Moves up for the keyboard. */
 export function IntroLayout({ activity, children }: PropsWithChildren<{ activity: PuppyActivity }>) {
-  const { portrait, safe } = useLayout();
+  const { portrait, compact, safe } = useLayout();
+  const { width, height } = useWindowDimensions();
 
   return (
     <KeyboardAvoidingView
@@ -22,7 +23,12 @@ export function IntroLayout({ activity, children }: PropsWithChildren<{ activity
       <View
         style={
           portrait
-            ? { paddingHorizontal: 72, paddingTop: space[8], paddingBottom: safe.bottom + space[12], gap: space[6] }
+            ? {
+                paddingHorizontal: compact ? space[6] : 72,
+                paddingTop: compact ? space[5] : space[8],
+                paddingBottom: safe.bottom + (compact ? space[5] : space[12]),
+                gap: compact ? space[4] : space[6],
+              }
             : styles.wordsLandscape
         }
       >
@@ -37,7 +43,10 @@ export function IntroLayout({ activity, children }: PropsWithChildren<{ activity
           <Meadow />
         </View>
         <View style={styles.coco}>
-          <PuppyAvatar activity={activity} size={portrait ? 400 : 440} />
+          <PuppyAvatar
+            activity={activity}
+            size={compact ? Math.min(width * 0.8, height * 0.36) : portrait ? 400 : 440}
+          />
         </View>
       </View>
     </KeyboardAvoidingView>

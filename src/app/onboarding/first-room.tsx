@@ -12,7 +12,7 @@ import { colors, radius, space } from '@/theme';
 
 export default function FirstRoomScreen() {
   const router = useRouter();
-  const { portrait, safe } = useLayout();
+  const { portrait, compact, safe } = useLayout();
   const name = useAppStore((state) => state.profile?.puppyName ?? 'Coco');
   const finishOnboarding = useAppStore((state) => state.finishOnboarding);
   const [failed, setFailed] = useState(false);
@@ -27,9 +27,9 @@ export default function FirstRoomScreen() {
   return (
     <View style={styles.root}>
       <RoomScene activity="happy" placements={placements} speech="You're here! Come in." />
-      <View style={[styles.wrap, { bottom: safe.bottom + (portrait ? 110 : space[5]) }]}>
-        <View style={styles.card}>
-          <View style={styles.words}>
+      <View style={[styles.wrap, { bottom: safe.bottom + (portrait && !compact ? 110 : space[5]) }]}>
+        <View style={[styles.card, compact && styles.cardCompact]}>
+          <View style={!compact && styles.words}>
             <AppText variant="h2" style={styles.title}>
               Welcome to {name}&apos;s room
             </AppText>
@@ -59,6 +59,7 @@ const styles = StyleSheet.create({
     borderColor: colors.borderSubtle,
     backgroundColor: colors.surface,
   },
+  cardCompact: { flexDirection: 'column', alignItems: 'stretch', gap: space[4], padding: space[5] },
   words: { flex: 1 },
   title: { fontSize: 26, lineHeight: 32 },
 });

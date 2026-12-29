@@ -21,7 +21,6 @@ interface MovableItemProps {
   item: CatalogItem;
   placement: Placement;
   view: RoomView;
-  portrait: boolean;
   selected: boolean;
   onSelect: () => void;
   /** Called once, when the finger lifts. */
@@ -34,9 +33,9 @@ function getTouch(event: GestureResponderEvent, id: string | null) {
   return touches.find((touch) => String(touch.identifier) === id) ?? null;
 }
 
-export function MovableItem({ item, placement, view, portrait, selected, onSelect, onMove }: MovableItemProps) {
+export function MovableItem({ item, placement, view, selected, onSelect, onMove }: MovableItemProps) {
   const toScreen = (x: number, y: number) => ({
-    left: (getItemX(x, item.width, portrait) - view.x) * view.scale,
+    left: (getItemX(x, item.width, view) - view.x) * view.scale,
     top: (y - view.y) * view.scale,
   });
   const place = toScreen(placement.x, placement.y);
@@ -59,7 +58,7 @@ export function MovableItem({ item, placement, view, portrait, selected, onSelec
       touch: String(identifier),
       pageX,
       pageY,
-      x: getItemX(placement.x, item.width, portrait),
+      x: getItemX(placement.x, item.width, view),
       y: placement.y,
     };
     latest.current = { x: placement.x, y: placement.y };
@@ -72,7 +71,7 @@ export function MovableItem({ item, placement, view, portrait, selected, onSelec
     if (!start || !touch) return;
     const x = start.x + (touch.pageX - start.pageX) / view.scale;
     const y = start.y + (touch.pageY - start.pageY) / view.scale;
-    const next = keepInRoom(item, getSavedX(x, item.width, portrait), y);
+    const next = keepInRoom(item, getSavedX(x, item.width, view), y);
     latest.current = next;
     const screen = toScreen(next.x, next.y);
     left.set(screen.left);

@@ -24,7 +24,7 @@ One Expo SDK 58 app in TypeScript. There is no backend.
 | --- | --- |
 | SVG and Reanimated instead of Rive | Coco is already drawn in SVG and can be edited as code |
 | Each moving part is its own SVG inside an `Animated.View` | Avoids animating transforms on SVG groups, which was the main technical risk |
-| The room is one fixed drawing, and each screen shows part of it | Furniture keeps its place on every iPad size |
+| The room is one fixed drawing, and each screen shows part of it | Furniture keeps its place on every iPad and iPhone size |
 | One saved position per item. Portrait moves it inward in proportion | Nothing is cut off, and there is only one layout to save |
 | The timer is calculated from saved times (`src/modules/focus/session.ts`) | It stays right when the iPad is locked or the app is closed |
 | Notifications are local only, with the push permission removed | A free Apple account cannot sign an app that has the push permission |

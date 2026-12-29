@@ -8,6 +8,7 @@ import {
   getOpenSession,
   getSubjects,
   insertSession,
+  saveFavorites,
   updateActiveSession,
   type Subject,
 } from '@/database/repositories/sessions';
@@ -36,6 +37,8 @@ interface FocusState {
   /** Completes the session if its time is up. Safe to call at any time. */
   checkTime: () => Promise<boolean>;
   closeResult: () => Promise<boolean>;
+  /** Favorite subjects are shown first. */
+  setFavorites: (subjectIds: readonly string[]) => Promise<boolean>;
 }
 
 /**
@@ -147,6 +150,13 @@ export const useFocusStore = create<FocusState>((set, get) => {
         if (current && isActive(current)) return;
         await acknowledgeSessions(await getDatabase(), Date.now());
         set({ session: null, reward: null });
+      }),
+
+    setFavorites: (subjectIds) =>
+      attempt(async () => {
+        const db = await getDatabase();
+        await saveFavorites(db, subjectIds);
+        set({ subjects: await getSubjects(db) });
       }),
   };
 });

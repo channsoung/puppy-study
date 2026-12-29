@@ -20,7 +20,7 @@ function dayName(localDate: string): string {
 }
 
 export default function ProgressScreen() {
-  const { portrait } = useLayout();
+  const { portrait, compact } = useLayout();
   const { days, sessionsToday, subjects, badgeIds, rules } = useProgressStore();
   const today = useProgressStore(selectMinutesToday);
 
@@ -33,17 +33,17 @@ export default function ProgressScreen() {
   return (
     <ScreenScroll title="Your progress">
       <View style={[styles.columns, { flexDirection: portrait ? 'column' : 'row' }]}>
-        <View style={[styles.today, portrait ? styles.todayPortrait : styles.todayLandscape]}>
+        <View style={[styles.today, portrait ? styles.todayPortrait : styles.todayLandscape, compact && styles.todayCompact]}>
           <AppText variant="h2">Today</AppText>
           <View accessible accessibilityLabel={`${plural(today, 'minute')} today`} style={styles.minutes}>
-            <AppText style={styles.minutesNumber}>{today}</AppText>
+            <AppText style={[styles.minutesNumber, compact && styles.minutesCompact]}>{today}</AppText>
             <AppText variant="bodyLg" style={styles.minutesWord}>
               {today === 1 ? 'minute' : 'minutes'}
             </AppText>
           </View>
           <View accessible accessibilityLabel={goalLine} style={styles.paws}>
             {PAWS.map((paw) => (
-              <PawIcon key={paw} size={40} filled={today >= (goal / PAWS.length) * paw} />
+              <PawIcon key={paw} size={compact ? 36 : 40} filled={today >= (goal / PAWS.length) * paw} />
             ))}
           </View>
           <AppText variant="bodyLg">{goalLine}</AppText>
@@ -52,15 +52,15 @@ export default function ProgressScreen() {
               ? `${plural(sessionsToday, 'session')} finished`
               : "Every little step counts. Start when you're ready."}
           </AppText>
-          <View style={portrait ? styles.puppyPortrait : styles.puppyLandscape}>
-            <PuppyAvatar activity="happy" size={portrait ? 210 : 250} />
+          <View style={[portrait ? styles.puppyPortrait : styles.puppyLandscape, compact && styles.puppyCompact]}>
+            <PuppyAvatar activity="happy" size={compact ? 116 : portrait ? 210 : 250} />
           </View>
         </View>
 
         <View style={styles.week}>
           <View style={styles.section}>
             <AppText variant="h2">Last 7 days</AppText>
-            <View style={styles.chart}>
+            <View style={[styles.chart, compact && styles.chartCompact]}>
               {days.map(({ date, minutes }, index) => {
                 const isToday = index === days.length - 1;
                 const name = isToday ? 'Today' : dayName(date);
@@ -144,6 +144,9 @@ const styles = StyleSheet.create({
   today: { overflow: 'hidden', borderRadius: radius.xxl, backgroundColor: '#F9E7B4', padding: space[8] },
   todayLandscape: { width: '40%', minHeight: 560 },
   todayPortrait: { minHeight: 270 },
+  todayCompact: { minHeight: 0, padding: space[5] },
+  minutesCompact: { fontSize: 72, lineHeight: 84 },
+  puppyCompact: { right: 14, top: 14, bottom: undefined },
   minutes: { flexDirection: 'row', alignItems: 'baseline', gap: space[3] },
   minutesNumber: { fontFamily: fonts.headingHeavy, fontSize: 100, lineHeight: 112 },
   minutesWord: { fontSize: 21 },
@@ -153,6 +156,7 @@ const styles = StyleSheet.create({
   puppyLandscape: { flex: 1, alignItems: 'flex-end', justifyContent: 'flex-end', marginTop: space[3] },
   week: { flex: 1, gap: space[6] },
   chart: { flexDirection: 'row', alignItems: 'flex-end', gap: space[3] },
+  chartCompact: { gap: space[1] },
   day: { flex: 1, alignItems: 'center', gap: space[1] },
   bar: { width: '100%', maxWidth: 52, borderRadius: radius.md },
   subject: { flexDirection: 'row', alignItems: 'center', gap: space[3] },

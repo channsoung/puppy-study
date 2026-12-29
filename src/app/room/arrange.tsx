@@ -4,25 +4,25 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
-import { NAV, useLayout } from '@/components/useLayout';
+import { useLayout } from '@/components/useLayout';
 import { findItem } from '@/modules/room/catalog';
 import { fitItem, ItemArt } from '@/modules/room/components/ItemArt';
 import { RoomScene } from '@/modules/room/components/RoomScene';
-import { placeNew, type Placement } from '@/modules/room/layout';
+import { placeInRoom, type Placement } from '@/modules/room/layout';
 import { useRoomStore } from '@/modules/room/store';
 import { colors, fonts, radius, space } from '@/theme';
 
 function withItem(placements: Placement[], itemId: string): Placement[] {
   const item = findItem(itemId);
   if (!item || placements.some((placement) => placement.itemId === itemId)) return placements;
-  return [...placements, placeNew(item)];
+  return [...placements, placeInRoom(item, placements)];
 }
 
 /** Changes stay on this screen until "Save room". */
 export default function ArrangeRoomScreen() {
   const router = useRouter();
   const { item: startWith } = useLocalSearchParams<{ item?: string }>();
-  const { portrait, safe, content } = useLayout();
+  const { portrait, safe, content, nav } = useLayout();
   const { owned, placements: saved, save } = useRoomStore();
   const first = startWith && owned.includes(startWith) ? startWith : null;
 
@@ -72,12 +72,12 @@ export default function ArrangeRoomScreen() {
         style={[
           styles.tray,
           portrait
-            ? { left: NAV.margin, right: NAV.margin, bottom: Math.max(safe.bottom, NAV.margin), height: 140 }
+            ? { left: nav.margin, right: nav.margin, bottom: Math.max(safe.bottom, nav.margin), height: 140 }
             : {
-                left: safe.left + NAV.margin,
-                top: Math.max(safe.top, NAV.margin),
-                bottom: Math.max(safe.bottom, NAV.margin),
-                width: NAV.width,
+                left: safe.left + nav.margin,
+                top: Math.max(safe.top, nav.margin),
+                bottom: Math.max(safe.bottom, nav.margin),
+                width: nav.width,
               },
         ]}
       >
@@ -134,7 +134,7 @@ export default function ArrangeRoomScreen() {
           style={[
             styles.buttons,
             styles.itemButtons,
-            { right: content.right, bottom: portrait ? Math.max(safe.bottom, NAV.margin) + 140 + space[3] : content.bottom },
+            { right: content.right, bottom: portrait ? Math.max(safe.bottom, nav.margin) + 140 + space[3] : content.bottom },
           ]}
         >
           <Button

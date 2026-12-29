@@ -4,7 +4,7 @@ import Svg, { Path } from 'react-native-svg';
 
 import { AppText } from '@/components/AppText';
 import { Logo } from '@/components/Logo';
-import { NAV, useLayout } from '@/components/useLayout';
+import { useLayout } from '@/components/useLayout';
 import { colors, fonts, radius, space } from '@/theme';
 
 const ITEMS = [
@@ -24,16 +24,23 @@ const ITEMS = [
 ] as const;
 
 export function MainNav() {
-  const { portrait, safe } = useLayout();
+  const { portrait, compact, nav, safe } = useLayout();
   const pathname = usePathname();
   const router = useRouter();
 
   return (
     <View accessibilityRole="tablist" style={[
         styles.nav,
+        compact && styles.compact,
         portrait
-          ? [styles.bottom, { bottom: Math.max(safe.bottom, NAV.margin) }]
-          : { width: NAV.width, left: safe.left + NAV.margin, top: safe.top + NAV.margin, bottom: Math.max(safe.bottom, NAV.margin) },
+          ? {
+              flexDirection: 'row',
+              height: nav.height,
+              left: nav.margin,
+              right: nav.margin,
+              bottom: Math.max(safe.bottom, nav.margin),
+            }
+          : { width: nav.width, left: safe.left + nav.margin, top: safe.top + nav.margin, bottom: Math.max(safe.bottom, nav.margin) },
       ]}
     >
       {!portrait && (
@@ -62,7 +69,13 @@ export function MainNav() {
                 strokeLinejoin="round"
               />
             </Svg>
-            <AppText style={selected && styles.selectedLabel}>{label}</AppText>
+            <AppText
+              numberOfLines={1}
+              maxFontSizeMultiplier={compact ? 1 : undefined}
+              style={[compact && styles.labelCompact, selected && styles.selectedLabel]}
+            >
+              {label}
+            </AppText>
           </Pressable>
         );
       })}
@@ -80,7 +93,9 @@ const styles = StyleSheet.create({
     gap: space[2],
     position: 'absolute',
   },
-  bottom: { flexDirection: 'row', height: NAV.height, left: NAV.margin, right: NAV.margin },
+  compact: { padding: space[1], gap: 2 },
+  /** iPhone only. There is no room for larger words, and each has a picture. */
+  labelCompact: { fontSize: 12, lineHeight: 15 },
   brand: { alignItems: 'center', gap: space[1], paddingTop: space[2], paddingBottom: space[3] },
   brandName: { fontFamily: fonts.headingHeavy, fontSize: 17, lineHeight: 19, textAlign: 'center' },
   item: {

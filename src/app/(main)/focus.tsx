@@ -19,7 +19,7 @@ const PER_ROW = 3;
 
 export default function FocusSetupScreen() {
   const router = useRouter();
-  const { portrait } = useLayout();
+  const { portrait, compact } = useLayout();
   const subjects = useFocusStore((state) => state.subjects);
   const start = useFocusStore((state) => state.start);
   /** Set when the child chose "Study this" on a task. */
@@ -53,12 +53,12 @@ export default function FocusSetupScreen() {
   return (
     <ScreenScroll title="Ready to focus?">
       <View style={[styles.columns, { flexDirection: portrait ? 'column' : 'row' }]}>
-        <View style={[styles.side, portrait ? styles.sidePortrait : styles.sideLandscape]}>
+        <View style={[styles.side, portrait ? styles.sidePortrait : styles.sideLandscape, compact && styles.sideCompact]}>
           <View style={styles.floor} />
-          <View style={[styles.hint, portrait && styles.hintPortrait]}>
+          <View style={[styles.hint, portrait && styles.hintPortrait, compact && styles.hintCompact]}>
             <AppText variant="bodyLg">Pick one thing. I&apos;ll sit with you the whole time.</AppText>
           </View>
-          <PuppyAvatar activity="curious" size={portrait ? 250 : 290} />
+          <PuppyAvatar activity="curious" size={compact ? 136 : portrait ? 250 : 290} />
         </View>
 
         <View style={styles.choices}>
@@ -73,7 +73,7 @@ export default function FocusSetupScreen() {
                       label={item.name}
                       selected={item.id === subjectId}
                       onPress={() => setSubjectId(item.id)}
-                      height={portrait ? 122 : 146}
+                      height={compact ? 98 : portrait ? 122 : 146}
                       background={subjectColor(item.color)}
                     >
                       <SubjectIcon icon={item.icon} size={34} />
@@ -95,12 +95,12 @@ export default function FocusSetupScreen() {
                   selected={value === minutes}
                   onPress={() => setChoice(value)}
                   disabled={!fitsToday(value, minutesToday, rules)}
-                  height={portrait ? 98 : 116}
+                  height={compact ? 88 : portrait ? 98 : 116}
                   background={value === minutes ? colors.selected : colors.surface}
                   outline={colors.borderSubtle}
                 >
                   <View style={styles.duration}>
-                    <AppText style={styles.number}>{value}</AppText>
+                    <AppText style={[styles.number, compact && styles.numberCompact]}>{value}</AppText>
                     <AppText>min</AppText>
                   </View>
                 </ChoiceTile>
@@ -135,15 +135,18 @@ const styles = StyleSheet.create({
   },
   sideLandscape: { width: 330, padding: space[6], paddingBottom: space[8] },
   sidePortrait: { height: 300, flexDirection: 'row', paddingHorizontal: space[10] },
+  sideCompact: { height: 156, paddingHorizontal: space[4], gap: space[3] },
   floor: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 96, backgroundColor: '#E6BF92' },
   hint: { padding: space[5], borderRadius: radius.lg, backgroundColor: colors.surfaceElevated },
   hintPortrait: { flexShrink: 1, maxWidth: 330 },
+  hintCompact: { padding: space[3] },
   choices: { flex: 1, justifyContent: 'space-between', gap: space[5] },
   group: { gap: space[3] },
   grid: { gap: space[3] },
   row: { flexDirection: 'row', gap: space[3] },
   duration: { alignItems: 'center' },
   number: { fontFamily: fonts.headingHeavy, fontSize: 36, lineHeight: 40 },
+  numberCompact: { fontSize: 26, lineHeight: 30 },
   footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space[5] },
   summary: { flexShrink: 1 },
 });

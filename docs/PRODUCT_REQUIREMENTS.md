@@ -8,6 +8,7 @@ truth. This page is a summary.
 - **Always:** offline, private, calm, and kind. Stopping early still counts.
 - **Never:** ads, purchases, chat, leaderboards, streak pressure, or a sad Coco.
 - **Language:** English.
-- **Device:** iPad, landscape first, with portrait support.
+- **Device:** iPad, landscape first, with portrait support. Also works on an
+  iPhone held upright.
 
 Rules: timer in section 8, rewards in section 9, Parent Zone in section 11.

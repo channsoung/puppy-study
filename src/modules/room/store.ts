@@ -5,9 +5,9 @@ import { inOrder } from '@/database/queue';
 import { buyItem, getLayout, getOwnedItems, saveLayout, type PurchaseResult } from '@/database/repositories/room';
 import { toLocalDate } from '@/modules/focus/session';
 import { useProgressStore } from '@/modules/rewards/store';
+import { findPrice } from '@/modules/shop/shop';
 import { playSound } from '@/modules/sound/sounds';
 
-import { findItem } from './catalog';
 import { fromSaved, toSaved, type Placement } from './layout';
 
 interface RoomState {
@@ -41,7 +41,7 @@ export const useRoomStore = create<RoomState>((set, get) => ({
   buy: (itemId) =>
     inOrder(async () => {
       try {
-        const price = findItem(itemId)?.price;
+        const price = findPrice(itemId);
         if (price == null) throw new Error(`"${itemId}" is not for sale.`);
         const db = await getDatabase();
         const now = Date.now();

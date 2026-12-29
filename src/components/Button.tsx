@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet } from 'react-native';
 
 import { AppText } from '@/components/AppText';
+import { useCompact } from '@/components/useLayout';
 import { colors, radius, space, touchTarget } from '@/theme';
 
 interface ButtonProps {
@@ -11,6 +12,7 @@ interface ButtonProps {
 }
 
 export function Button({ label, onPress, variant = 'primary', disabled = false }: ButtonProps) {
+  const compact = useCompact();
   return (
     <Pressable
       accessibilityRole="button"
@@ -19,6 +21,7 @@ export function Button({ label, onPress, variant = 'primary', disabled = false }
       onPress={onPress}
       style={({ pressed }) => [
         styles.base,
+        compact && styles.compact,
         variant === 'primary' ? styles.primary : styles.secondary,
         pressed && styles.pressed,
         disabled && styles.disabled,
@@ -37,6 +40,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  compact: { paddingHorizontal: space[5] },
   primary: { backgroundColor: colors.primary, borderBottomWidth: 4, borderColor: colors.primaryEdge },
   secondary: { backgroundColor: colors.surface, borderWidth: 2, borderColor: colors.borderSubtle },
   // Scale instead of a darker fill, which would make the label hard to read.

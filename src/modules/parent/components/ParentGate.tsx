@@ -82,7 +82,7 @@ export function ParentGate({ changing, onOpen, onCancel }: ParentGateProps) {
         return (
           <>
             <AppText variant="bodyLg" style={styles.center}>
-              The PIN could not be read or saved on this iPad. No study data was changed.
+              The PIN could not be read or saved on this device. No study data was changed.
             </AppText>
             <Button label="Try again" onPress={() => go({ name: 'loading' })} />
             <Button variant="secondary" label="Go back" onPress={onCancel} />

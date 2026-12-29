@@ -13,7 +13,7 @@ import { useLayout } from './useLayout';
 
 /** Coins, level, and settings, at the top right of every main screen. */
 export function StatusBar() {
-  const { content } = useLayout();
+  const { content, compact } = useLayout();
   const coins = useProgressStore((state) => state.coins);
   const totalXp = useProgressStore((state) => state.totalXp);
   const [showSettings, setShowSettings] = useState(false);
@@ -25,7 +25,7 @@ export function StatusBar() {
           <CoinIcon size={28} />
           <AppText variant="bodyLg">{coins}</AppText>
         </View>
-        <View style={[styles.pill, styles.level]}>
+        <View style={[styles.pill, styles.level, compact && styles.levelCompact]}>
           <LevelBar totalXp={totalXp} />
         </View>
         <Pressable
@@ -58,5 +58,6 @@ const styles = StyleSheet.create({
   },
   coins: { flexDirection: 'row', alignItems: 'center', gap: space[2], paddingLeft: space[3], paddingRight: space[4] },
   level: { width: 196, paddingHorizontal: space[5] },
+  levelCompact: { width: 158, paddingHorizontal: space[4] },
   settings: { width: 52, alignItems: 'center' },
 });

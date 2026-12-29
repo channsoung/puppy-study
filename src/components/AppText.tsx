@@ -7,13 +7,13 @@ interface AppTextProps extends TextProps {
   tone?: 'primary' | 'secondary';
 }
 
-export function AppText({ variant = 'body', tone = 'primary', style, ...rest }: AppTextProps) {
+export function AppText({ variant = 'body', tone = 'primary', style, maxFontSizeMultiplier, ...rest }: AppTextProps) {
   const color = tone === 'primary' ? colors.textPrimary : colors.textSecondary;
   const isHeading = variant === 'display' || variant === 'h1' || variant === 'h2';
   return (
     <Text
       accessibilityRole={isHeading ? 'header' : undefined}
-      maxFontSizeMultiplier={maxFontScale}
+      maxFontSizeMultiplier={maxFontSizeMultiplier ?? maxFontScale}
       {...rest}
       style={[type[variant], { color }, style]}
     />

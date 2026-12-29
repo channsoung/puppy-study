@@ -7,6 +7,7 @@ export interface Subject {
   name: string;
   color: string;
   icon: string;
+  favorite: boolean;
 }
 
 interface SessionRow {
@@ -38,11 +39,21 @@ const fromRow = (row: SessionRow): Session => ({
   creditedMinutes: row.credited_minutes,
 });
 
-export function getSubjects(db: Database): Promise<Subject[]> {
-  return db.getAllAsync<Subject>(
-    'SELECT id, name, color, icon FROM study_subjects WHERE archived_at IS NULL ORDER BY sort_order',
+/** Favorites come first. */
+export async function getSubjects(db: Database): Promise<Subject[]> {
+  const rows = await db.getAllAsync<Omit<Subject, 'favorite'> & { favorite: number }>(
+    `SELECT id, name, color, icon, favorite FROM study_subjects WHERE archived_at IS NULL
+     ORDER BY favorite DESC, sort_order`,
     [],
   );
+  return rows.map((row) => ({ ...row, favorite: row.favorite === 1 }));
+}
+
+export async function saveFavorites(db: Database, ids: readonly string[]): Promise<void> {
+  await db.withTransactionAsync(async () => {
+    await db.runAsync('UPDATE study_subjects SET favorite = 0', []);
+    for (const id of ids) await db.runAsync('UPDATE study_subjects SET favorite = 1 WHERE id = ?', [id]);
+  });
 }
 
 /** The session in progress, or one that ended before the child saw the result. */

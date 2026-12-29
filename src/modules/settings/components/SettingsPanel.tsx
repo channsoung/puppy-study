@@ -5,6 +5,8 @@ import { KeyboardAvoidingView, Modal, ScrollView, StyleSheet, Switch, View } fro
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { NameField } from '@/components/NameField';
+import { SubjectChips } from '@/modules/focus/components/SubjectChips';
+import { useFocusStore } from '@/modules/focus/store';
 import { cleanPuppyName, MAX_NAME_LENGTH } from '@/modules/companion/name';
 import { colors, radius, space } from '@/theme';
 
@@ -17,14 +19,21 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
   const lessMovement = useAppStore((state) => state.settings.reducedMotion);
   const sound = useAppStore((state) => state.settings.soundEnabled);
   const updateSettings = useAppStore((state) => state.updateSettings);
+  const savedNickname = useAppStore((state) => state.profile?.nickname ?? '');
+  const setNicknameSaved = useAppStore((state) => state.setNickname);
+  const subjects = useFocusStore((state) => state.subjects);
+  const setFavorites = useFocusStore((state) => state.setFavorites);
+  const [nickname, setNickname] = useState(savedNickname);
   const [name, setName] = useState(savedName);
   const [failed, setFailed] = useState(false);
 
-  /** An empty name keeps the old one. */
+  /** An empty puppy's name keeps the old one. An empty nickname removes it. */
   const save = async () => {
     const next = cleanPuppyName(name);
-    if (next === null || next === savedName) return true;
-    const saved = await renamePuppy(next);
+    const nextNickname = cleanPuppyName(nickname);
+    const saved =
+      (next === null || next === savedName || (await renamePuppy(next))) &&
+      (nextNickname === (savedNickname || null) || (await setNicknameSaved(nextNickname)));
     setFailed(!saved);
     return saved;
   };
@@ -58,6 +67,22 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
                 value={name}
                 onChangeText={setName}
                 maxLength={MAX_NAME_LENGTH}
+              />
+            </View>
+            <View style={styles.group}>
+              <AppText variant="bodyLg">Your nickname</AppText>
+              <NameField
+                accessibilityLabel="Your nickname"
+                value={nickname}
+                onChangeText={setNickname}
+                maxLength={MAX_NAME_LENGTH}
+              />
+            </View>
+            <View style={styles.group}>
+              <AppText variant="bodyLg">Favorite subjects</AppText>
+              <SubjectChips
+                chosen={subjects.filter(({ favorite }) => favorite).map(({ id }) => id)}
+                onChange={(ids) => void setFavorites(ids).then((saved) => setFailed(!saved))}
               />
             </View>
             <View style={styles.row}>

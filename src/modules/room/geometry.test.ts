@@ -26,11 +26,11 @@ test.each([...all, ...windows])('%s never shows past the edge of the room', (_na
 });
 
 test.each(all)('%s shows all of Coco and the furniture', (_name, width, height) => {
-  const { scale, x, y } = getRoomView(width, height);
-  const portrait = height > width;
+  const view = getRoomView(width, height);
+  const { scale, x, y } = view;
   const things = [
     COCO,
-    ...CATALOG.map((item) => ({ ...item, x: getItemX(item.x, item.width, portrait) })),
+    ...CATALOG.map((item) => ({ ...item, x: getItemX(item.x, item.width, view) })),
   ];
   for (const thing of things) {
     expect(thing.x).toBeGreaterThanOrEqual(x);
@@ -41,5 +41,5 @@ test.each(all)('%s shows all of Coco and the furniture', (_name, width, height) 
 });
 
 test('the 11-inch landscape view matches the prototype', () => {
-  expect(getRoomView(1194, 834)).toEqual({ scale: 1, x: 0, y: 0 });
+  expect(getRoomView(1194, 834)).toMatchObject({ scale: 1, x: 0, y: 0 });
 });

@@ -53,7 +53,7 @@ export function BackupSection() {
     return run(async () => {
       await applyBackup(backup);
       return 'The backup is restored.';
-    }, 'The backup could not be restored. Nothing on this iPad was changed.');
+    }, 'The backup could not be restored. Nothing on this device was changed.');
   };
 
   return (
@@ -61,7 +61,7 @@ export function BackupSection() {
       <AppText variant="h2">Backup</AppText>
       <AppText tone="secondary">
         Deleting the app deletes everything in it. Choose &quot;Save to Files&quot;, and pick iCloud Drive to keep a copy
-        off this iPad.
+        off this device.
       </AppText>
       <View style={styles.buttons}>
         <Button label="Save a backup" disabled={busy} onPress={() => void save()} />

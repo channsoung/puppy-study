@@ -1,0 +1,122 @@
+# Next phases
+
+Plans for after version 1.0.0. The owner approves
+each phase before it starts, and the order can change.
+
+## Decisions
+
+- Phases 7 and 8 are approved. Themes for the first 15 items are Cozy Bedroom,
+  Garden, and Space.
+- The app must also work on an iPhone, held upright. The owner tests there, and
+  a parent will use one.
+- One parent can have several children later. Each child gets a separate
+  database file with the same tables, so no feature needs to know about other
+  children. The PIN belongs to the parent. Every child already has a permanent
+  random `child_id`, which backups keep and sync will use.
+- A parent reviews, adds, edits, reorders, and removes tasks from another device
+  (Phase 11), in this app, inside Parent Zone. There is no separate web page.
+- A parent's changes appear the next time the child opens the app. They do not
+  need to be instant, which keeps sync simple.
+- Either parent can do this. Both use the same parent account and PIN, so there
+  are no separate roles or permissions.
+
+| Phase | Goal | Status |
+| --- | --- | --- |
+| 7 | Setup and personalization | Built |
+| 8 | Coco's wardrobe, wallpapers, and 15 items | Built |
+| 9 | 15 more items, and items that react | Planned |
+| 10 | A second room | Planned |
+| 11 | Cloud backup and sync | Being discussed |
+| 12 | Better timer, to-do list, and calendar | Being discussed |
+| 13 | Flashcards | Being discussed |
+
+## Phase 7: Setup and personalization
+
+Six short steps with large pictures and little typing:
+
+1. Nickname, used in Coco's greetings.
+2. Puppy: name, fur color, and bandana color.
+3. Room: wall color and floor, with a live preview.
+4. Favorite subjects, shown first in Focus.
+5. A free gift: one of three items.
+6. Grown-ups: PIN and daily goal, or skip for now.
+
+- Every choice can be changed later.
+- An existing child sees steps 1 to 5 once, as "Make it yours". Nothing is lost,
+  and the starter items stay.
+
+## Phases 8 to 10: More to earn
+
+- Themed sets, such as Cozy Bedroom, Garden, Space, Ocean, and Bakery.
+- Wardrobe for Coco: hats, glasses, bandanas, and costumes.
+- Wallpapers and floors.
+- Items that react when tapped: the lamp lights up, the ball rolls, and Coco
+  naps in the bed.
+- Trying an item in the room before getting it.
+- Study trophies to place in the room, earned with badges.
+- A second room, unlocked by level.
+
+About 30 items at 20 coins each last roughly three months at 30 minutes a day.
+All art is original. Avatar World is a reference for variety only.
+
+## Phase 11: Cloud backup and sync
+
+Supabase is the first choice to evaluate. Suggested in three steps, each useful
+without the next:
+
+1. **Automatic backup.** The app sends its existing backup file after a session,
+   and keeps several recent copies.
+2. **Shared to-do list.** From a phone, a parent reviews each child's tasks, and
+   adds, edits, reorders, or removes them. Changes from both sides are kept.
+3. **Full sync.** Several devices share one child's progress, and one parent can
+   follow several children.
+
+Rules:
+
+- The app always works offline. The database on the iPad stays the source of
+  truth, and sync waits until there is internet.
+- It is optional and off until a parent turns it on in Parent Zone.
+- The account belongs to the parent. The child has no login.
+- Backups are encrypted on the iPad before they are sent.
+- An empty or older device never overwrites newer data without asking.
+- The parent can delete everything in the cloud.
+- This repository is public. Only the publishable key may be in the app, every
+  table needs row level security, and secret keys are never committed.
+
+Before building:
+
+- Read Supabase's current terms and privacy policy about children's data.
+- Free projects pause after about a week with little activity. The app must cope.
+- Sync needs stable IDs that are unique across devices. Today's IDs are not.
+
+## Phase 12: Better timer, to-do list, and calendar
+
+- Break timer after a session. It earns no coins and has no penalty.
+- "Study again" on the result screen, with the same subject and length.
+- Optional stopwatch that stops at the daily limit.
+- To-do list: edit, reorder, optional day, and tasks that repeat.
+- Month calendar of study time.
+- In Parent Zone: correct or add study time.
+- Soft study sounds, such as rain.
+
+## Phase 13: Flashcards
+
+- Sets of cards with a front and back, made by the child or a parent.
+- Quiz with "I knew it" and "Still learning". No failing score.
+
+## Compared with Study Bunny
+
+From its [tutorial](https://superbyte.site/tutorial), read 2026-12-29.
+
+| Study Bunny | Puppy Study |
+| --- | --- |
+| Countdown, subjects, early finish, to-do list, shop, dragging items | Built |
+| Break timer, repeat session, stopwatch, task editing and reordering, calendar, editing time, music | Phase 12 |
+| Flashcards and quizzes | Phase 13 |
+| Clothes, backgrounds, animated items, trophies, trying items first | Phases 8 to 10 |
+| Cloud save by hand, which can overwrite newer data | Phase 11, automatic and protected |
+| Resizing and rotating items | Undecided |
+| Ads for coins and carrots | Never |
+| Happiness that falls each day | Never. Coco is not sad when the child is away |
+| Losing coins for long pauses or being distracted | Never |
+| Limited-time items and social media codes | Never |

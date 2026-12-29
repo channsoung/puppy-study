@@ -15,7 +15,7 @@ import { RULE_CONTROLS, stepRule } from '../rules';
 const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
 export function ParentSettings({ onClose, onChangePin }: { onClose: () => void; onChangePin: () => void }) {
-  const { portrait, safe } = useLayout();
+  const { portrait, compact, safe } = useLayout();
   const puppyName = useAppStore((state) => state.profile?.puppyName ?? 'Coco');
   const { soundEnabled, notificationsEnabled } = useAppStore((state) => state.settings);
   const updateSettings = useAppStore((state) => state.updateSettings);
@@ -40,7 +40,7 @@ export function ParentSettings({ onClose, onChangePin }: { onClose: () => void; 
     <ScrollView
       contentContainerStyle={[
         styles.content,
-        { paddingTop: safe.top + space[6], paddingBottom: safe.bottom + space[8], paddingHorizontal: portrait ? 28 : 40 },
+        { paddingTop: safe.top + space[6], paddingBottom: safe.bottom + space[8], paddingHorizontal: compact ? space[4] : portrait ? 28 : 40 },
       ]}
     >
       <View style={styles.header}>
@@ -57,7 +57,7 @@ export function ParentSettings({ onClose, onChangePin }: { onClose: () => void; 
           {RULE_CONTROLS.map((control) => {
             const { key, label, help, unit } = control;
             return (
-              <View key={key} style={styles.row}>
+              <View key={key} style={[styles.row, compact && styles.rowCompact]}>
                 <Label label={label} help={help} />
                 <Step
                   sign="−"
@@ -65,7 +65,7 @@ export function ParentSettings({ onClose, onChangePin }: { onClose: () => void; 
                   disabled={!stepRule(rules, control, -1)}
                   onPress={() => void step(control, -1)}
                 />
-                <AppText accessibilityLiveRegion="polite" style={styles.value}>
+                <AppText accessibilityLiveRegion="polite" style={[styles.value, compact && styles.valueCompact]}>
                   {rules[key]}
                   {unit}
                 </AppText>
@@ -90,7 +90,7 @@ export function ParentSettings({ onClose, onChangePin }: { onClose: () => void; 
           <View style={styles.row}>
             <Label
               label="Time's up message"
-              help="Shown when a session ends while the app is closed. The iPad's Settings must allow it too."
+              help="Shown when a session ends while the app is closed. The device's Settings must allow it too."
             />
             <Switch
               accessibilityLabel="Time's up message"
@@ -170,6 +170,8 @@ const styles = StyleSheet.create({
     borderTopWidth: 1.5,
     borderColor: colors.borderSubtle,
   },
+  rowCompact: { gap: space[1] },
+  valueCompact: { width: 70 },
   label: { flex: 1 },
   value: { width: 84, textAlign: 'center', fontFamily: fonts.heading, fontSize: 19, lineHeight: 26 },
   step: {

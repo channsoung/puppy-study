@@ -3,11 +3,14 @@ import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { PuppyAvatar } from '@/modules/companion/components/PuppyAvatar';
 import { SpeechBubble } from '@/modules/companion/components/SpeechBubble';
 import type { PuppyActivity } from '@/modules/companion/poses';
+import type { Look } from '@/database/repositories/look';
+import { FLOORS, pick, WALLS } from '@/modules/look/options';
+import { useLookStore } from '@/modules/look/store';
 import { colors } from '@/theme';
 
 import { RoomBackground } from '../art/RoomBackground';
 import { findItem, type CatalogItem } from '../catalog';
-import { COCO, getItemX, getRoomView, ROOM } from '../geometry';
+import { COCO, getItemX, getRoomView, ROOM, type Preview } from '../geometry';
 import { COCO_DEPTH, getDepth, type Placement } from '../layout';
 import { ItemArt } from './ItemArt';
 import { MovableItem } from './MovableItem';
@@ -18,6 +21,10 @@ interface RoomSceneProps {
   speech?: string;
   onPet?: () => void;
   onItemPress?: (item: CatalogItem) => void;
+  /** Shows this instead of the saved look, to try something on. */
+  look?: Look;
+  /** Draws a small picture of the room instead of filling the screen. */
+  preview?: { width: number; height: number; show: Preview };
   /** Turns on arranging: items can be chosen and dragged. */
   arrange?: {
     selectedId: string | null;
@@ -27,10 +34,16 @@ interface RoomSceneProps {
 }
 
 /** Coco's room, filling the screen. */
-export function RoomScene({ activity, placements, speech, onPet, onItemPress, arrange }: RoomSceneProps) {
-  const { width, height } = useWindowDimensions();
-  const view = getRoomView(width, height);
-  const portrait = height > width;
+export function RoomScene({ activity, placements, speech, onPet, onItemPress, look: trying, preview, arrange }: RoomSceneProps) {
+  const window = useWindowDimensions();
+  const { width, height } = preview ?? window;
+  const view = getRoomView(width, height, preview?.show);
+  const saved = useLookStore((state) => state.look);
+  const look = trying ?? saved;
+
+  // Above Coco, or above Coco's hat. In a small preview it may cover the hat, so the words still fit.
+  const aboveCoco = height - ((look.hat ? 352 : 402) - view.y) * view.scale;
+  const speechBottom = preview ? Math.min(aboveCoco, height - 64) : aboveCoco;
 
   const place = (x: number, y: number, w: number, h: number) =>
     ({
@@ -42,9 +55,13 @@ export function RoomScene({ activity, placements, speech, onPet, onItemPress, ar
     }) as const;
 
   return (
-    <View style={[StyleSheet.absoluteFill, styles.room]}>
+    <View
+      aria-hidden={preview !== undefined}
+      pointerEvents={preview ? 'none' : 'auto'}
+      style={[preview ? { width, height } : StyleSheet.absoluteFill, styles.room]}
+    >
       <View pointerEvents="none" style={place(0, ROOM.top, ROOM.width, ROOM.height)}>
-        <RoomBackground scale={view.scale} />
+        <RoomBackground scale={view.scale} wall={pick(WALLS, look.wall)} floor={pick(FLOORS, look.floor)} />
       </View>
       {arrange && (
         <Pressable accessible={false} onPress={() => arrange.onSelect(null)} style={StyleSheet.absoluteFill} />
@@ -59,7 +76,6 @@ export function RoomScene({ activity, placements, speech, onPet, onItemPress, ar
               item={item}
               placement={placement}
               view={view}
-              portrait={portrait}
               selected={arrange.selectedId === item.id}
               onSelect={() => arrange.onSelect(item.id)}
               onMove={(x, y) => arrange.onMove(item.id, x, y)}
@@ -74,7 +90,7 @@ export function RoomScene({ activity, placements, speech, onPet, onItemPress, ar
             disabled={!onItemPress}
             onPress={() => onItemPress?.(item)}
             style={[
-              place(getItemX(placement.x, item.width, portrait), placement.y, item.width, item.height),
+              place(getItemX(placement.x, item.width, view), placement.y, item.width, item.height),
               { zIndex: getDepth(item, placement.y) },
             ]}
           >
@@ -86,14 +102,14 @@ export function RoomScene({ activity, placements, speech, onPet, onItemPress, ar
         pointerEvents={arrange ? 'none' : 'auto'}
         style={[place(COCO.x, COCO.y, COCO.width, COCO.height), { zIndex: COCO_DEPTH }]}
       >
-        <PuppyAvatar activity={activity} size={COCO.height * view.scale} onPet={onPet} />
+        <PuppyAvatar activity={activity} size={COCO.height * view.scale} onPet={onPet} look={look} hatOutside />
       </View>
       {speech !== undefined && (
         <View
           pointerEvents="none"
           style={[
             styles.speech,
-            { left: (COCO.centerX - view.x) * view.scale - 180, bottom: height - (402 - view.y) * view.scale },
+            { left: (COCO.centerX - view.x) * view.scale - 180, bottom: speechBottom },
           ]}
         >
           <SpeechBubble text={speech} />
