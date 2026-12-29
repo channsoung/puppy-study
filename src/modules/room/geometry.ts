@@ -8,7 +8,7 @@ export const ROOM = { width: 1194, height: 1400, top: -200 } as const;
 export const COCO = { x: 507, y: 412, width: 267, height: 300, centerX: 640 } as const;
 
 /** Room units between which furniture can stand without being hidden. */
-const SAFE = {
+export const SAFE = {
   landscape: { from: 158, to: 1184 },
   portrait: { from: 246, to: 1034 },
 } as const;
@@ -45,6 +45,14 @@ export function getRoomView(width: number, height: number): RoomView {
 export function getItemX(x: number, itemWidth: number, portrait: boolean): number {
   if (!portrait) return x;
   const { landscape: from, portrait: to } = SAFE;
+  const share = (x - from.from) / (from.to - itemWidth - from.from);
+  return to.from + Math.min(Math.max(share, 0), 1) * (to.to - itemWidth - to.from);
+}
+
+/** The opposite of getItemX: where an item dropped on this screen is saved. */
+export function getSavedX(x: number, itemWidth: number, portrait: boolean): number {
+  if (!portrait) return x;
+  const { landscape: to, portrait: from } = SAFE;
   const share = (x - from.from) / (from.to - itemWidth - from.from);
   return to.from + Math.min(Math.max(share, 0), 1) * (to.to - itemWidth - to.from);
 }

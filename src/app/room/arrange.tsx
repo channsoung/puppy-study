@@ -1,0 +1,203 @@
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+
+import { AppText } from '@/components/AppText';
+import { Button } from '@/components/Button';
+import { NAV, useLayout } from '@/components/useLayout';
+import { findItem } from '@/modules/room/catalog';
+import { fitItem, ItemArt } from '@/modules/room/components/ItemArt';
+import { RoomScene } from '@/modules/room/components/RoomScene';
+import { placeNew, type Placement } from '@/modules/room/layout';
+import { useRoomStore } from '@/modules/room/store';
+import { colors, fonts, radius, space } from '@/theme';
+
+function withItem(placements: Placement[], itemId: string): Placement[] {
+  const item = findItem(itemId);
+  if (!item || placements.some((placement) => placement.itemId === itemId)) return placements;
+  return [...placements, placeNew(item)];
+}
+
+/** Changes stay on this screen until "Save room". */
+export default function ArrangeRoomScreen() {
+  const router = useRouter();
+  const { item: startWith } = useLocalSearchParams<{ item?: string }>();
+  const { portrait, safe, content } = useLayout();
+  const { owned, placements: saved, save } = useRoomStore();
+  const first = startWith && owned.includes(startWith) ? startWith : null;
+
+  const [draft, setDraft] = useState(() => (first ? withItem(saved, first) : saved));
+  const [selectedId, setSelectedId] = useState<string | null>(first);
+  const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  const selected = draft.some(({ itemId }) => itemId === selectedId) && selectedId ? findItem(selectedId) : undefined;
+  const change = (itemId: string, update: Partial<Placement>) =>
+    setDraft((items) => items.map((item) => (item.itemId === itemId ? { ...item, ...update } : item)));
+
+  const addOrChoose = (itemId: string) => {
+    setDraft((items) => withItem(items, itemId));
+    setSelectedId(itemId);
+  };
+  const reset = () => {
+    setDraft(saved);
+    setSelectedId(null);
+  };
+  const saveRoom = async () => {
+    setSaving(true);
+    setFailed(false);
+    if (await save(draft)) {
+      router.replace({ pathname: '/home', params: { from: 'arranged' } });
+    } else {
+      setFailed(true);
+      setSaving(false);
+    }
+  };
+
+  const line = failed
+    ? "That didn't save. Try again."
+    : selected
+      ? `${selected.name}: drag to move`
+      : 'Tap something to move it';
+
+  return (
+    <View style={styles.root}>
+      <RoomScene
+        activity="curious"
+        placements={draft}
+        arrange={{ selectedId, onSelect: setSelectedId, onMove: (itemId, x, y) => change(itemId, { x, y }) }}
+      />
+
+      <View
+        style={[
+          styles.tray,
+          portrait
+            ? { left: NAV.margin, right: NAV.margin, bottom: Math.max(safe.bottom, NAV.margin), height: 140 }
+            : {
+                left: safe.left + NAV.margin,
+                top: Math.max(safe.top, NAV.margin),
+                bottom: Math.max(safe.bottom, NAV.margin),
+                width: NAV.width,
+              },
+        ]}
+      >
+        <ScrollView
+          horizontal={portrait}
+          accessibilityLabel="Your things"
+          showsHorizontalScrollIndicator={false}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.trayContent}
+        >
+          {owned.map((itemId) => {
+            const item = findItem(itemId);
+            if (!item) return null;
+            const inRoom = draft.some((placement) => placement.itemId === itemId);
+            const chosen = selected?.id === itemId;
+            return (
+              <Pressable
+                key={itemId}
+                accessibilityRole="button"
+                accessibilityLabel={`${item.name}. ${inRoom ? 'In room' : 'Tap to add'}`}
+                accessibilityState={{ selected: chosen }}
+                onPress={() => addOrChoose(itemId)}
+                style={[styles.trayItem, portrait ? styles.trayItemPortrait : styles.trayItemLandscape, chosen && styles.chosen]}
+              >
+                <View style={styles.thumb}>
+                  <ItemArt itemId={itemId} {...fitItem(itemId, 84, 52)} />
+                </View>
+                <AppText numberOfLines={1} style={styles.trayName}>
+                  {item.name}
+                </AppText>
+                <AppText style={styles.trayWhere}>{inRoom ? 'In room' : 'Tap to add'}</AppText>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+      </View>
+
+      <View pointerEvents="box-none" style={[styles.top, { top: content.top, left: content.left, right: content.right }]}>
+        <View style={styles.line}>
+          <AppText variant="bodyLg" accessibilityRole="header" accessibilityLiveRegion="polite">
+            {line}
+          </AppText>
+        </View>
+        <View style={styles.buttons}>
+          <Button variant="secondary" label="Cancel" onPress={() => router.replace('/home')} />
+          <Button variant="secondary" label="Reset" onPress={reset} />
+          <Button label="Save room" disabled={saving} onPress={() => void saveRoom()} />
+        </View>
+      </View>
+
+      {selected && (
+        <View
+          pointerEvents="box-none"
+          style={[
+            styles.buttons,
+            styles.itemButtons,
+            { right: content.right, bottom: portrait ? Math.max(safe.bottom, NAV.margin) + 140 + space[3] : content.bottom },
+          ]}
+        >
+          <Button
+            variant="secondary"
+            label="Turn around"
+            onPress={() => change(selected.id, { flipped: !draft.find(({ itemId }) => itemId === selected.id)?.flipped })}
+          />
+          <Button
+            variant="secondary"
+            label="Put away"
+            onPress={() => {
+              setDraft((items) => items.filter(({ itemId }) => itemId !== selected.id));
+              setSelectedId(null);
+            }}
+          />
+        </View>
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1 },
+  tray: {
+    position: 'absolute',
+    borderRadius: 32,
+    borderWidth: 1.5,
+    borderColor: colors.borderSubtle,
+    backgroundColor: colors.surface,
+    overflow: 'hidden',
+  },
+  trayContent: { padding: space[2], gap: space[2] },
+  trayItem: {
+    borderRadius: radius.lg,
+    borderWidth: 3,
+    borderColor: colors.borderSubtle,
+    backgroundColor: colors.surfaceElevated,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  trayItemPortrait: { width: 118, height: 121 },
+  trayItemLandscape: { height: 118 },
+  chosen: { borderColor: colors.primaryEdge, backgroundColor: '#FBE3CE' },
+  thumb: { height: 56, justifyContent: 'center' },
+  trayName: { fontFamily: fonts.bodyStrong, fontSize: 16, lineHeight: 20 },
+  trayWhere: { fontSize: 16, lineHeight: 20 },
+  top: {
+    position: 'absolute',
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: space[3],
+  },
+  line: {
+    height: 52,
+    paddingHorizontal: space[5],
+    justifyContent: 'center',
+    borderRadius: radius.full,
+    borderWidth: 1.5,
+    borderColor: colors.borderSubtle,
+    backgroundColor: colors.surface,
+  },
+  buttons: { flexDirection: 'row', gap: space[2] },
+  itemButtons: { position: 'absolute' },
+});

@@ -28,6 +28,8 @@ One Expo SDK 58 app in TypeScript. There is no backend.
 | One saved position per item. Portrait moves it inward in proportion | Nothing is cut off, and there is only one layout to save |
 | The timer is calculated from saved times (`src/modules/focus/session.ts`) | It stays right when the iPad is locked or the app is closed |
 | Notifications are local only, with the push permission removed | A free Apple account cannot sign an app that has the push permission |
+| Dragging moves shared values, and the room is saved only by "Save room" | Items are never redrawn while they move |
+| Session, purchase, and room changes go through one queue (`src/database/queue.ts`) | SQLite allows one transaction at a time |
 | npm instead of pnpm | One app, and npm comes with Node |
 | Expo SDK 58 | Latest stable release when the project began |
 | Unsigned IPA from GitHub Actions | No Mac or paid Apple account. SideStore signs it |

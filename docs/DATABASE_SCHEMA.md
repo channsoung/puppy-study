@@ -42,6 +42,21 @@ SQLite file: `puppy-study.db`. The schema version is stored in
   session can be paid only once.
 - A session ends and is paid in one transaction.
 
+## Version 4
+
+| Table | Columns |
+| --- | --- |
+| `inventory` | `id`, `catalog_item_id` (unique), `acquired_at` |
+| `room_layout` | `id`, `inventory_id` (unique), `x`, `y`, `flipped` |
+
+- `x` and `y` are shares, from 0 to 1, of the whole room drawing, always for
+  landscape. Portrait positions are worked out from them.
+- There is no `z_index`. Rugs and pictures are always behind, and other items
+  are ordered by how low they stand.
+- A purchase adds the item and a `spend` ledger entry in one transaction.
+- Item names, prices, and drawings are in `src/modules/room/catalog.ts`. Never
+  change or reuse an item's ID.
+
 Later phases add the other tables in section 12 of the
 [master brief](../puppy-study-claude-master-brief.md).
 

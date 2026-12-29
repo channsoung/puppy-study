@@ -10,7 +10,7 @@ owner's approval before the next begins.
 | 1 | Coco and the room | Built. iPad checks and art approval waiting |
 | 2 | Focus timer | Built. iPad checks waiting |
 | 3 | Rewards and progress | Built. iPad checks waiting |
-| 4 | Room customization | Not started |
+| 4 | Room customization | Built. iPad checks waiting |
 | 5 | Tasks, Parent Zone, and backup | Not started |
 | 6 | Polish and release | Not started |
 
@@ -53,3 +53,13 @@ Before release, remove "See every pose" from Settings.
 - [ ] Progress shows the right minutes today, and the next day starts at 0.
 - [ ] Lengths that would pass 60 minutes in a day are switched off.
 - [ ] Installing over an earlier build keeps past sessions and pays them.
+
+## Phase 4 checks on the iPad
+
+- [ ] Dragging feels smooth, and the item stays under the finger.
+- [ ] Small things such as the ball are easy to pick up.
+- [ ] A second finger on the screen does not make an item jump.
+- [ ] The saved room is the same after closing the app and after turning the
+      iPad.
+- [ ] Buying takes the right number of coins, once.
+- [ ] VoiceOver can move an item with its actions.

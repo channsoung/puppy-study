@@ -1,4 +1,4 @@
-import { starterItems } from './catalog';
+import { CATALOG } from './catalog';
 import { COCO, getItemX, getRoomView, ROOM } from './geometry';
 
 const screens: [string, number, number][] = [
@@ -30,7 +30,7 @@ test.each(all)('%s shows all of Coco and the furniture', (_name, width, height) 
   const portrait = height > width;
   const things = [
     COCO,
-    ...starterItems.map((item) => ({ ...item, x: getItemX(item.x, item.width, portrait) })),
+    ...CATALOG.map((item) => ({ ...item, x: getItemX(item.x, item.width, portrait) })),
   ];
   for (const thing of things) {
     expect(thing.x).toBeGreaterThanOrEqual(x);

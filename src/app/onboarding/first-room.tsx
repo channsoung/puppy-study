@@ -6,6 +6,7 @@ import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { useLayout } from '@/components/useLayout';
 import { RoomScene } from '@/modules/room/components/RoomScene';
+import { useRoomStore } from '@/modules/room/store';
 import { useAppStore } from '@/modules/settings/store';
 import { colors, radius, space } from '@/theme';
 
@@ -21,9 +22,11 @@ export default function FirstRoomScreen() {
     else setFailed(true);
   };
 
+  const placements = useRoomStore((state) => state.placements);
+
   return (
     <View style={styles.root}>
-      <RoomScene activity="happy" speech="You're here! Come in." />
+      <RoomScene activity="happy" placements={placements} speech="You're here! Come in." />
       <View style={[styles.wrap, { bottom: safe.bottom + (portrait ? 110 : space[5]) }]}>
         <View style={styles.card}>
           <View style={styles.words}>

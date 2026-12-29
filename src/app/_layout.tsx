@@ -11,6 +11,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { useFocusStore } from '@/modules/focus/store';
+import { useRoomStore } from '@/modules/room/store';
 import { useAppStore } from '@/modules/settings/store';
 import { colors, space } from '@/theme';
 
@@ -20,6 +21,7 @@ async function loadSavedData() {
   // Settings come first, because the timer uses them for its notification.
   await useAppStore.getState().load();
   await useFocusStore.getState().load();
+  await useRoomStore.getState().load();
 }
 
 export default function RootLayout() {
@@ -31,8 +33,10 @@ export default function RootLayout() {
   });
   const appStatus = useAppStore((state) => state.status);
   const focusStatus = useFocusStore((state) => state.status);
-  const loading = appStatus === 'loading' || focusStatus === 'loading';
-  const broken = appStatus === 'error' || focusStatus === 'error';
+  const roomStatus = useRoomStore((state) => state.status);
+  const statuses = [appStatus, focusStatus, roomStatus];
+  const loading = statuses.includes('loading');
+  const broken = !loading && statuses.includes('error');
 
   // If a font fails, continue with the system font instead of blocking the app.
   const ready = (fontsLoaded || fontError !== null) && !loading;

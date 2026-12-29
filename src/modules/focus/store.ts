@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 
 import { getDatabase } from '@/database/client';
+import { inOrder } from '@/database/queue';
 import { getMinutesOn, getSessionReward, getStudyRules, settleSessions, type SessionReward } from '@/database/repositories/rewards';
 import {
   acknowledgeSessions,
@@ -34,14 +35,6 @@ interface FocusState {
   /** Completes the session if its time is up. Safe to call at any time. */
   checkTime: () => Promise<boolean>;
   closeResult: () => Promise<boolean>;
-}
-
-/** Runs changes one after another, so a quick double tap cannot mix two of them. */
-let queue: Promise<unknown> = Promise.resolve();
-function inOrder<T>(task: () => Promise<T>): Promise<T> {
-  const result = queue.then(task);
-  queue = result.catch(() => undefined);
-  return result;
 }
 
 /**

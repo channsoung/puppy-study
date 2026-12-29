@@ -1,6 +1,6 @@
 # Game design
 
-Coins, XP, levels, and badges are built. The shop is Phase 4. Full rules are in section 9 of the
+Coins, XP, levels, and badges are built. The shop and room are built too. Full rules are in section 9 of the
 [master brief](../puppy-study-claude-master-brief.md).
 
 - **Coins:** 2 per 10 minutes by default, at least 1 per session, up to the
