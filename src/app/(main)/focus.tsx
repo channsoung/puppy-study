@@ -1,28 +1,35 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { ChoiceTile } from '@/components/ChoiceTile';
+import { ScreenScroll } from '@/components/ScreenScroll';
 import { useLayout } from '@/components/useLayout';
 import { PuppyAvatar } from '@/modules/companion/components/PuppyAvatar';
 import { SESSION_MINUTES } from '@/modules/focus/session';
 import { useFocusStore } from '@/modules/focus/store';
 import { SubjectIcon, subjectColor } from '@/modules/focus/subjects';
+import { fitsToday, getAllowedMinutes } from '@/modules/rewards/rules';
+import { selectMinutesToday, useProgressStore } from '@/modules/rewards/store';
 import { colors, fonts, radius, space } from '@/theme';
 
 const PER_ROW = 3;
 
 export default function FocusSetupScreen() {
   const router = useRouter();
-  const { portrait, content } = useLayout();
+  const { portrait } = useLayout();
   const subjects = useFocusStore((state) => state.subjects);
   const start = useFocusStore((state) => state.start);
   const [subjectId, setSubjectId] = useState(subjects[0]?.id);
-  const [minutes, setMinutes] = useState<number>(15);
+  const [choice, setChoice] = useState<number>(15);
   const [starting, setStarting] = useState(false);
   const [failed, setFailed] = useState(false);
+
+  const rules = useProgressStore((state) => state.rules);
+  const minutesToday = useProgressStore(selectMinutesToday);
+  const minutes = getAllowedMinutes(choice, SESSION_MINUTES, minutesToday, rules);
 
   const subject = subjects.find(({ id }) => id === subjectId);
   const rows = Array.from({ length: Math.ceil(subjects.length / PER_ROW) }, (_, row) =>
@@ -30,7 +37,7 @@ export default function FocusSetupScreen() {
   );
 
   const begin = async () => {
-    if (!subject) return;
+    if (!subject || minutes === null) return;
     setStarting(true);
     setFailed(false);
     if (await start(subject.id, minutes)) {
@@ -42,14 +49,7 @@ export default function FocusSetupScreen() {
   };
 
   return (
-    <ScrollView
-      style={styles.root}
-      contentContainerStyle={[
-        styles.content,
-        { paddingTop: content.top, paddingRight: content.right, paddingBottom: content.bottom, paddingLeft: content.left },
-      ]}
-    >
-      <AppText variant="h1">Ready to focus?</AppText>
+    <ScreenScroll title="Ready to focus?">
       <View style={[styles.columns, { flexDirection: portrait ? 'column' : 'row' }]}>
         <View style={[styles.side, portrait ? styles.sidePortrait : styles.sideLandscape]}>
           <View style={styles.floor} />
@@ -91,7 +91,8 @@ export default function FocusSetupScreen() {
                   key={value}
                   label={`${value} minutes`}
                   selected={value === minutes}
-                  onPress={() => setMinutes(value)}
+                  onPress={() => setChoice(value)}
+                  disabled={!fitsToday(value, minutesToday, rules)}
                   height={portrait ? 98 : 116}
                   background={value === minutes ? colors.selected : colors.surface}
                   outline={colors.borderSubtle}
@@ -107,19 +108,21 @@ export default function FocusSetupScreen() {
 
           <View style={styles.footer}>
             <AppText variant="bodyLg" style={styles.summary}>
-              {failed ? "That didn't start. Please try again." : subject && `${subject.name} for ${minutes} minutes`}
+              {failed
+                ? "That didn't start. Please try again."
+                : minutes === null
+                  ? "That's plenty for today. Time to play!"
+                  : subject && `${subject.name} for ${minutes} minutes`}
             </AppText>
-            <Button label="Start" disabled={!subject || starting} onPress={() => void begin()} />
+            <Button label="Start" disabled={!subject || minutes === null || starting} onPress={() => void begin()} />
           </View>
         </View>
       </View>
-    </ScrollView>
+    </ScreenScroll>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1 },
-  content: { flexGrow: 1, gap: space[4] },
   columns: { flexGrow: 1, gap: space[8] },
   side: {
     overflow: 'hidden',

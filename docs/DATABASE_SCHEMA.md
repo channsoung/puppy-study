@@ -26,6 +26,22 @@ SQLite file: `puppy-study.db`. The schema version is stored in
 - `acknowledged_at` is empty until the child closes the result. Until then, the
   app shows the result again when it opens.
 
+## Version 3
+
+| Table | Change |
+| --- | --- |
+| `app_settings` | Adds `daily_limit_minutes`, `daily_goal_minutes`, `daily_coin_limit`, `coins_per_ten_minutes` |
+| `study_sessions` | Adds `coin_rate`, `rewarded_at` |
+| `puppy_progress` (one row) | `id`, `total_xp` |
+| `reward_transactions` | `id`, `type`, `amount`, `reference_type`, `reference_id`, `local_date`, `created_at` |
+| `user_achievements` | `achievement_id`, `session_id`, `unlocked_at` |
+
+- The coin balance is always the sum of `reward_transactions`. It is never
+  stored on its own.
+- A unique rule on `type`, `reference_type`, and `reference_id` means one
+  session can be paid only once.
+- A session ends and is paid in one transaction.
+
 Later phases add the other tables in section 12 of the
 [master brief](../puppy-study-claude-master-brief.md).
 

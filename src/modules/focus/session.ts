@@ -29,6 +29,17 @@ export function toLocalDate(time: number): string {
   return `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`;
 }
 
+/** The last seven calendar days, ending today. */
+export function getLastDays(now: number, count = 7): string[] {
+  const today = new Date(now);
+  return Array.from({ length: count }, (_, index) =>
+    // Noon avoids days that are 23 or 25 hours long.
+    toLocalDate(
+      new Date(today.getFullYear(), today.getMonth(), today.getDate() - (count - 1 - index), 12).getTime(),
+    ),
+  );
+}
+
 export function startSession(subjectId: string, minutes: number, now: number): NewSession {
   return {
     subjectId,

@@ -40,7 +40,11 @@ export default function ActiveSessionScreen() {
   const timeIsUp = running && session !== null && getRemainingSeconds(session, now) <= 0;
   const clockMovedBack = running && session?.lastResumedAt != null && now < session.lastResumedAt - 1000;
   useEffect(() => {
-    if (timeIsUp || clockMovedBack) void checkTime();
+    if (!timeIsUp && !clockMovedBack) return;
+    void checkTime();
+    // Tries again if saving failed.
+    const retry = setInterval(() => void checkTime(), 3000);
+    return () => clearInterval(retry);
   }, [timeIsUp, clockMovedBack, checkTime]);
 
   useEffect(() => {

@@ -9,7 +9,7 @@ owner's approval before the next begins.
 | 0 | Foundation | Built. iPad checks waiting |
 | 1 | Coco and the room | Built. iPad checks and art approval waiting |
 | 2 | Focus timer | Built. iPad checks waiting |
-| 3 | Rewards and progress | Not started |
+| 3 | Rewards and progress | Built. iPad checks waiting |
 | 4 | Room customization | Not started |
 | 5 | Tasks, Parent Zone, and backup | Not started |
 | 6 | Polish and release | Not started |
@@ -43,3 +43,13 @@ Before release, remove "See every pose" from Settings.
       finishing early cancels it.
 - [ ] The timer works the same when notifications are not allowed.
 - [ ] The screen stays on while the timer runs.
+
+## Phase 3 checks on the iPad
+
+- [ ] A finished session shows its coins, and the same number is added at the
+      top of the screen.
+- [ ] Closing the app on the result screen and opening it again does not add the
+      coins twice.
+- [ ] Progress shows the right minutes today, and the next day starts at 0.
+- [ ] Lengths that would pass 60 minutes in a day are switched off.
+- [ ] Installing over an earlier build keeps past sessions and pays them.

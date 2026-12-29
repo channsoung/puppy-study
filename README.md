@@ -3,7 +3,7 @@
 A cozy iPad study companion for children, with a Corgi puppy named Coco.
 It works offline, has no ads or accounts, and keeps its data on the iPad.
 
-**Status:** Phase 2, the focus timer. See the [roadmap](docs/DEVELOPMENT_ROADMAP.md).
+**Status:** Phase 3, rewards and progress. See the [roadmap](docs/DEVELOPMENT_ROADMAP.md).
 
 ## Set up on Windows
 

@@ -18,7 +18,7 @@ const setTime = (minutes: number) => jest.setSystemTime(T0 + minutes * 60_000);
 
 /** What happens when the app is closed and opened again: only the database survives. */
 async function relaunch() {
-  useFocusStore.setState({ status: 'loading', subjects: [], session: null });
+  useFocusStore.setState({ status: 'loading', subjects: [], session: null, reward: null });
   await store().load();
 }
 

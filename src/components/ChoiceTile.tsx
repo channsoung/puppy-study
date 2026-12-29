@@ -10,6 +10,7 @@ interface ChoiceTileProps {
   onPress: () => void;
   height: number;
   background: string;
+  disabled?: boolean;
   /** Outline when not selected. */
   outline?: string;
 }
@@ -22,18 +23,21 @@ export function ChoiceTile({
   height,
   background,
   outline = 'transparent',
+  disabled = false,
   children,
 }: PropsWithChildren<ChoiceTileProps>) {
   return (
     <Pressable
       accessibilityRole="radio"
       accessibilityLabel={label}
-      accessibilityState={{ checked: selected }}
+      accessibilityState={{ checked: selected, disabled }}
+      disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => [
         styles.tile,
         { height, backgroundColor: background, borderColor: selected ? colors.textPrimary : outline },
         pressed && styles.pressed,
+        disabled && styles.disabled,
       ]}
     >
       {children}
@@ -59,5 +63,6 @@ const styles = StyleSheet.create({
     gap: space[2],
   },
   pressed: { transform: [{ scale: 0.98 }] },
+  disabled: { opacity: 0.45 },
   check: { position: 'absolute', top: 8, right: 8 },
 });

@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 
 import { getDatabase } from '@/database/client';
+import { getMinutesOn, getSessionReward, getStudyRules, settleSessions, type SessionReward } from '@/database/repositories/rewards';
 import {
   acknowledgeSessions,
   getOpenSession,
@@ -9,16 +10,21 @@ import {
   updateActiveSession,
   type Subject,
 } from '@/database/repositories/sessions';
+import type { Database } from '@/database/types';
+import { fitsToday } from '@/modules/rewards/rules';
+import { useProgressStore } from '@/modules/rewards/store';
 import { useAppStore } from '@/modules/settings/store';
 
 import { askToNotify, syncEndNotification } from './notifications';
-import { catchUp, finishSession, isActive, pauseSession, resumeSession, startSession, type Session } from './session';
+import { catchUp, finishSession, isActive, pauseSession, resumeSession, startSession, toLocalDate, type Session } from './session';
 
 interface FocusState {
   status: 'loading' | 'ready' | 'error';
   subjects: Subject[];
   /** In progress, or ended with a result the child has not closed yet. */
   session: Session | null;
+  /** What the ended session earned. */
+  reward: SessionReward | null;
   load: () => Promise<void>;
   /** These return false when the change could not be saved. */
   start: (subjectId: string, minutes: number) => Promise<boolean>;
@@ -37,6 +43,23 @@ function inOrder<T>(task: () => Promise<T>): Promise<T> {
   queue = result.catch(() => undefined);
   return result;
 }
+
+/**
+ * Saves a change. Ending a session and paying for it happen in one transaction, so a session can
+ * never end without its reward.
+ */
+async function save(db: Database, session: Session): Promise<boolean> {
+  if (isActive(session)) return updateActiveSession(db, session);
+  let saved = false;
+  await db.withTransactionAsync(async () => {
+    saved = await updateActiveSession(db, session);
+    if (saved) await settleSessions(db, Date.now());
+  });
+  return saved;
+}
+
+const getReward = async (db: Database, session: Session | null) =>
+  session && !isActive(session) && session.creditedMinutes > 0 ? getSessionReward(db, session) : null;
 
 export const useFocusStore = create<FocusState>((set, get) => {
   const notify = (session: Session | null) =>
@@ -62,9 +85,11 @@ export const useFocusStore = create<FocusState>((set, get) => {
       if (next === current) return;
 
       const db = await getDatabase();
-      const saved = await updateActiveSession(db, next);
+      const saved = await save(db, next);
       const session = saved ? next : await getOpenSession(db);
-      set({ session });
+      const reward = await getReward(db, session);
+      if (reward) await useProgressStore.getState().refresh();
+      set({ session, reward });
       await notify(session);
     });
 
@@ -72,6 +97,7 @@ export const useFocusStore = create<FocusState>((set, get) => {
     status: 'loading',
     subjects: [],
     session: null,
+    reward: null,
 
     load: () =>
       inOrder(async () => {
@@ -82,10 +108,14 @@ export const useFocusStore = create<FocusState>((set, get) => {
           let session = await getOpenSession(db);
           if (session) {
             const current = catchUp(session, Date.now());
-            if (current !== session) await updateActiveSession(db, current);
+            if (current !== session) await save(db, current);
             session = current;
           }
-          set({ status: 'ready', subjects, session });
+          // Pays sessions that ended before rewards existed.
+          await db.withTransactionAsync(() => settleSessions(db, Date.now()));
+          const reward = await getReward(db, session);
+          await useProgressStore.getState().refresh();
+          set({ status: 'ready', subjects, session, reward });
           await notify(session);
         } catch (error) {
           console.error('Could not open study sessions', error);
@@ -99,8 +129,12 @@ export const useFocusStore = create<FocusState>((set, get) => {
         const current = get().session;
         if (current && isActive(current)) return;
         const db = await getDatabase();
-        const session = await insertSession(db, startSession(subjectId, minutes, Date.now()));
-        set({ session });
+        const now = Date.now();
+        if (!fitsToday(minutes, await getMinutesOn(db, toLocalDate(now)), await getStudyRules(db))) {
+          throw new Error('This session would pass the daily limit.');
+        }
+        const session = await insertSession(db, startSession(subjectId, minutes, now));
+        set({ session, reward: null });
         await notify(session);
       });
     },
@@ -115,7 +149,7 @@ export const useFocusStore = create<FocusState>((set, get) => {
         const current = get().session;
         if (current && isActive(current)) return;
         await acknowledgeSessions(await getDatabase(), Date.now());
-        set({ session: null });
+        set({ session: null, reward: null });
       }),
   };
 });
