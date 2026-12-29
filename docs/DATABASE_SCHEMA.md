@@ -82,6 +82,18 @@ the `install_id` it belongs to.
 - Looks are IDs from `src/modules/look/options.ts`. Never change or reuse one.
 - Clothes, wallpapers, and floors that are bought are rows in `inventory`.
 
+## Version 7
+
+| Table | Change |
+| --- | --- |
+| `room_layout` | Adds `room`: `bedroom` or `garden` |
+| `inventory` | Adds a trophy for every badge already earned |
+
+- `inventory_id` is still unique in `room_layout`, so an item is in one room.
+- A trophy is the item `trophy-` plus the badge's ID. It is added in the same
+  transaction as the badge.
+- Whether the garden is open is worked out from the level, and never stored.
+
 ## Backups
 
 A backup is a JSON file with every row of every table, plus the schema version.

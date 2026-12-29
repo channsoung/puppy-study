@@ -29,7 +29,19 @@ const USE: ((db: Database) => Promise<unknown>)[] = [
   (db) => addSession(db, '2027-01-02', 30),
   async (db) => {
     await addSession(db, '2027-01-03', 25);
-    await settleSessions(db, NOW);
+    // Version 3 had no trophies, so today's settleSessions cannot run on it.
+    await db.runAsync("UPDATE study_sessions SET rewarded_at = 'x', coin_rate = 2", []);
+    await db.runAsync(
+      `INSERT INTO reward_transactions (type, amount, reference_type, reference_id, local_date, created_at)
+       VALUES ('earn', 6, 'study_session', '1', '2027-01-02', 'x'), ('earn', 5, 'study_session', '2', '2027-01-03', 'x')`,
+      [],
+    );
+    await db.runAsync('UPDATE puppy_progress SET total_xp = 55 WHERE id = 1', []);
+    await db.runAsync(
+      `INSERT INTO user_achievements (achievement_id, session_id, unlocked_at)
+       VALUES ('first-session', 1, 'x'), ('first-goal', 1, 'x')`,
+      [],
+    );
   },
   async (db) => {
     await db.runAsync(
@@ -42,7 +54,7 @@ const USE: ((db: Database) => Promise<unknown>)[] = [
   },
 ];
 
-test.each([1, 2, 3, 4, 5])('updating straight from version %i keeps everything', async (version) => {
+test.each([1, 2, 3, 4, 5, 6])('updating straight from version %i keeps everything', async (version) => {
   const db = createTestDatabase();
   for (let step = 1; step <= version; step += 1) {
     await migrate(db, migrations.slice(0, step));
@@ -57,7 +69,12 @@ test.each([1, 2, 3, 4, 5])('updating straight from version %i keeps everything',
   expect(await getTotalXp(db)).toBe(minutes);
   const earned = version >= 3 ? 11 : version === 2 ? 6 : 0;
   expect(await getCoinBalance(db)).toBe(earned - (version >= 4 ? 5 : 0));
-  expect(await getOwnedItems(db)).toHaveLength(version >= 4 ? 4 : 3);
+  const owned = await getOwnedItems(db);
+  const trophies = owned.filter((id) => id.startsWith('trophy-'));
+  // Whether the badges came before or after trophies existed.
+  expect(trophies.sort()).toEqual(version >= 2 ? ['trophy-first-goal', 'trophy-first-session'] : []);
+  expect(owned.length - trophies.length).toBe(version >= 4 ? 4 : 3);
+  expect((await getLayout(db)).every(({ room }) => room === 'bedroom')).toBe(true);
   if (version >= 4) expect((await getLayout(db)).some(({ x, flipped }) => x === 0.25 && flipped)).toBe(true);
   expect(await db.getAllAsync('PRAGMA foreign_key_check', [])).toEqual([]);
 });

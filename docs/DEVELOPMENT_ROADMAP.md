@@ -16,6 +16,7 @@ owner's approval before the next begins.
 | 7 | Setup and personalization | Built. Device checks waiting |
 | 8 | Wardrobe, wallpapers, and 15 items | Built. Device checks waiting |
 | 9 | 15 more items, and items that react | Built. Device checks waiting |
+| 10 | A garden, and study trophies | Built. Device checks waiting |
 
 ## Phase 0 checks on the iPad
 
@@ -113,6 +114,15 @@ From Phase 6, "See every pose" is only in development builds.
       is muted.
 - [ ] With Less movement on, nothing bounces.
 
+## Phase 10 checks on the iPad and an iPhone
+
+- [ ] After updating, the bedroom looks the same, and earned badges have their
+      trophies under Arrange room.
+- [ ] Below level 5, tapping Garden makes Coco say when it opens.
+- [ ] Moving something to the garden takes it out of the bedroom, and both rooms
+      are the same after closing the app.
+- [ ] A new badge shows its trophy on the result screen.
+
 ## Next
 
-Phases 10 to 13 are planned in [next phases](NEXT_PHASES.md). None has started.
+Phases 11 to 13 are planned in [next phases](NEXT_PHASES.md). None has started.

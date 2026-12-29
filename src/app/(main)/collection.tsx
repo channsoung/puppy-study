@@ -11,9 +11,10 @@ import { useProgressStore } from '@/modules/rewards/store';
 import { findItem } from '@/modules/room/catalog';
 import { RoomScene } from '@/modules/room/components/RoomScene';
 import { placeInRoom } from '@/modules/room/layout';
+import { fitsIn, getRoom, ROOMS } from '@/modules/room/rooms';
 import { useRoomStore } from '@/modules/room/store';
 import { ShopArt } from '@/modules/shop/components/ShopArt';
-import { isInUse, SHOP_TABS, tryOn, type ShopItem } from '@/modules/shop/shop';
+import { isInUse, isOwned, SHOP_TABS, tryOn, type ShopItem } from '@/modules/shop/shop';
 import { colors, fonts, radius, space } from '@/theme';
 
 const [FIRST_TAB] = SHOP_TABS;
@@ -24,10 +25,10 @@ export default function CollectionScreen() {
   const { height } = useWindowDimensions();
   const { portrait, compact, content } = useLayout();
   const coins = useProgressStore((state) => state.coins);
-  const { owned, placements, buy } = useRoomStore();
+  const { owned, layouts, room: current, enter, buy } = useRoomStore();
   const { look, change } = useLookStore();
 
-  const has = (item: ShopItem) => item.price === null || owned.includes(item.id);
+  const has = (item: ShopItem) => isOwned(item, owned);
   /** Starts on the first thing there is still to get. */
   const firstIn = (items: readonly ShopItem[]) => items.find((item) => !has(item)) ?? items[0];
 
@@ -40,36 +41,54 @@ export default function CollectionScreen() {
   const chosen = tab?.items.find(({ id }) => id === chosenId);
   if (!tab || !chosen) return null;
 
-  const isOwned = has(chosen);
+  const roomItem = chosen.kind === 'item' ? findItem(chosen.id) : undefined;
+  const forCoco = chosen.kind === 'wear' || chosen.kind === 'coat' || chosen.kind === 'bandana';
+  // Walls, floors, and pictures only make sense in the bedroom.
+  const room = forCoco || (roomItem && fitsIn(current, roomItem)) ? current : 'bedroom';
+  const placements = layouts[room];
+  const elsewhere = ROOMS.find(({ id }) => id !== room && layouts[id].some(({ itemId }) => itemId === chosen.id));
+
+  const mine = has(chosen);
   const inRoom = placements.some(({ itemId }) => itemId === chosen.id);
-  const inUse = isOwned && isInUse(look, chosen);
+  const inUse = mine && isInUse(look, chosen);
   const price = chosen.price ?? 0;
-  const missing = isOwned ? 0 : Math.max(0, price - coins);
+  const missing = mine ? 0 : Math.max(0, price - coins);
 
   const getNote = () => {
     if (failed) return "That didn't work. Your coins are safe. Please try again.";
+    if (!mine && chosen.earn) return `${chosen.earn} to earn this.`;
     if (missing > 0) return `Save ${missing} more to bring it home.`;
-    if (!isOwned) return 'You have enough coins for this.';
-    if (chosen.kind === 'item') return inRoom ? "It's in your room." : "It's yours. Where should it go?";
+    if (!mine) return 'You have enough coins for this.';
+    if (chosen.kind === 'item') {
+      if (inRoom) return `It's in your ${getRoom(room).word}.`;
+      return elsewhere ? `It's in your ${elsewhere.word} now.` : "It's yours. Where should it go?";
+    }
     if (chosen.kind === 'wall' || chosen.kind === 'floor')
       return inUse ? "It's in your room." : 'Shall we use this one?';
     return inUse ? 'It looks lovely!' : 'Shall we try it?';
   };
 
   const getLabel = () => {
-    if (!isOwned) return `Get for ${price} coins`;
-    if (chosen.kind === 'item') return inRoom ? 'Move it' : 'Put in room';
+    if (!mine && chosen.earn) return 'Go and study';
+    if (!mine) return `Get for ${price} coins`;
+    if (chosen.kind === 'item')
+      return inRoom ? 'Move it' : elsewhere ? 'Bring it here' : `Put in ${getRoom(room).word}`;
     if (chosen.kind === 'wear') return inUse ? 'Take it off' : 'Wear it';
     return inUse ? 'Using it' : 'Use it';
   };
 
   const act = async () => {
-    if (isOwned && chosen.kind === 'item') {
+    if (!mine && chosen.earn) {
+      router.navigate('/focus');
+      return;
+    }
+    if (mine && chosen.kind === 'item') {
+      enter(room);
       router.replace({ pathname: '/room/arrange', params: { item: chosen.id } });
       return;
     }
     setBusy(true);
-    if (!isOwned) setFailed((await buy(chosen.id)) === 'failed');
+    if (!mine) setFailed((await buy(chosen.id)) === 'failed');
     else if (chosen.kind === 'wear' && inUse) setFailed(!(await change({ [chosen.slot]: null })));
     else setFailed(!(await change(tryOn(look, chosen))));
     setBusy(false);
@@ -80,8 +99,6 @@ export default function CollectionScreen() {
     setFailed(false);
   };
 
-  const roomItem = chosen.kind === 'item' ? findItem(chosen.id) : undefined;
-  const forCoco = chosen.kind === 'wear' || chosen.kind === 'coat' || chosen.kind === 'bandana';
   const size = compact
     ? { width: 140, height: 190 }
     : portrait
@@ -96,6 +113,7 @@ export default function CollectionScreen() {
   const picture = (
     <View style={[styles.panel, portrait && styles.panelPortrait]}>
       <RoomScene
+        room={room}
         activity={forCoco ? 'happy' : 'idle'}
         placements={roomItem && !inRoom ? [...placements, placeInRoom(roomItem, placements)] : placements}
         look={tryOn(look, chosen)}
@@ -138,7 +156,13 @@ export default function CollectionScreen() {
         {rows.map((row) => (
           <View key={row[0]?.id} style={styles.row}>
             {row.map((item) => {
-              const status = isInUse(look, item) ? 'Using it' : has(item) ? 'Yours' : `${item.price} coins`;
+              const status = isInUse(look, item)
+                ? 'Using it'
+                : has(item)
+                  ? 'Yours'
+                  : item.earn
+                    ? 'Not yet earned'
+                    : `${item.price} coins`;
               return (
                 <Pressable
                   key={item.id}

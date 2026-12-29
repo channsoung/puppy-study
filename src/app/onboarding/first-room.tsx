@@ -22,7 +22,7 @@ export default function FirstRoomScreen() {
     else setFailed(true);
   };
 
-  const placements = useRoomStore((state) => state.placements);
+  const placements = useRoomStore((state) => state.layouts.bedroom);
 
   return (
     <View style={styles.root}>

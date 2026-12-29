@@ -3,8 +3,12 @@ import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/Button';
-import { useLayout } from '@/components/useLayout';
+import { STATUS_HEIGHT, useLayout } from '@/components/useLayout';
+import { getLevel } from '@/modules/rewards/rules';
+import { useProgressStore } from '@/modules/rewards/store';
 import { RoomScene } from '@/modules/room/components/RoomScene';
+import { RoomSwitch } from '@/modules/room/components/RoomSwitch';
+import { getRoom, ROOMS } from '@/modules/room/rooms';
 import { useRoomStore } from '@/modules/room/store';
 import { useAppStore } from '@/modules/settings/store';
 import { space } from '@/theme';
@@ -24,7 +28,10 @@ export default function HomeScreen() {
   const greeting = `Hi${nickname ? ` ${nickname}` : ''}! I'm happy to see you.`;
   /** Null shows the greeting. */
   const [speech, setSpeech] = useState<string | null>(WELCOME_BACK[from ?? ''] ?? null);
-  const placements = useRoomStore((state) => state.placements);
+  const { room, layouts, enter } = useRoomStore();
+  const { level } = getLevel(useProgressStore((state) => state.totalXp));
+  const here = getRoom(room);
+  const other = ROOMS.find(({ id }) => id !== room);
   const pets = useRef(0);
   const hush = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -47,18 +54,39 @@ export default function HomeScreen() {
     pets.current += 1;
   };
 
+  const go = () => {
+    if (!other) return;
+    if (level >= other.level) {
+      enter(other.id);
+      say(other.hello);
+    } else {
+      say(`The ${other.word} opens at level ${other.level}. You're at level ${level}!`);
+    }
+  };
+  const arrangeLabel = `Arrange ${here.word}`;
+
   return (
     <View style={styles.root}>
       <RoomScene
+        // A new key puts the lamps out and wakes Coco when leaving.
+        key={room}
+        room={room}
         activity="idle"
-        placements={placements}
+        placements={layouts[room]}
         speech={speech ?? greeting}
         onPet={pet}
         onItemPress={(item) => say(item.line)}
       />
+      {other && (
+        <View
+          style={[styles.switch, { top: content.top + (compact ? STATUS_HEIGHT + space[2] : 0), left: content.left }]}
+        >
+          <RoomSwitch to={other} open={level >= other.level} onPress={go} />
+        </View>
+      )}
       {compact ? (
         <View pointerEvents="box-none" style={[styles.start, styles.both, { bottom: content.bottom - 10 }]}>
-          <Button variant="secondary" label="Arrange room" onPress={() => router.replace('/room/arrange')} />
+          <Button variant="secondary" label={arrangeLabel} onPress={() => router.replace('/room/arrange')} />
           <Button label="Start studying" onPress={() => router.navigate('/focus')} />
         </View>
       ) : (
@@ -71,7 +99,7 @@ export default function HomeScreen() {
             <Button label="Start studying" onPress={() => router.navigate('/focus')} />
           </View>
           <View style={[styles.arrange, { bottom: content.bottom - 10, right: content.right }]}>
-            <Button variant="secondary" label="Arrange room" onPress={() => router.replace('/room/arrange')} />
+            <Button variant="secondary" label={arrangeLabel} onPress={() => router.replace('/room/arrange')} />
           </View>
         </>
       )}
@@ -81,6 +109,7 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  switch: { position: 'absolute' },
   arrange: { position: 'absolute' },
   start: { position: 'absolute', right: 0, alignItems: 'center' },
   both: { left: 0, flexDirection: 'row', justifyContent: 'center', gap: space[2] },

@@ -9,6 +9,7 @@ import { findItem } from '@/modules/room/catalog';
 import { fitItem, ItemArt } from '@/modules/room/components/ItemArt';
 import { RoomScene } from '@/modules/room/components/RoomScene';
 import { placeInRoom, type Placement } from '@/modules/room/layout';
+import { fitsIn, getRoom, ROOMS } from '@/modules/room/rooms';
 import { useRoomStore } from '@/modules/room/store';
 import { colors, fonts, radius, space } from '@/theme';
 
@@ -18,13 +19,21 @@ function withItem(placements: Placement[], itemId: string): Placement[] {
   return [...placements, placeInRoom(item, placements)];
 }
 
-/** Changes stay on this screen until "Save room". */
+/** Changes stay on this screen until they are saved. */
 export default function ArrangeRoomScreen() {
   const router = useRouter();
   const { item: startWith } = useLocalSearchParams<{ item?: string }>();
   const { portrait, safe, content, nav } = useLayout();
-  const { owned, placements: saved, save } = useRoomStore();
-  const first = startWith && owned.includes(startWith) ? startWith : null;
+  const { owned, layouts, room, save } = useRoomStore();
+  const saved = layouts[room];
+  const { word } = getRoom(room);
+  const usable = owned.flatMap((id) => findItem(id) ?? []).filter((item) => fitsIn(room, item));
+  const first = usable.find(({ id }) => id === startWith)?.id ?? null;
+  /** Where something is now, if it is not in this room. */
+  const getPlace = (itemId: string) => {
+    const other = ROOMS.find(({ id }) => id !== room && layouts[id].some((item) => item.itemId === itemId));
+    return other ? `In ${other.name.toLowerCase()}` : 'Tap to add';
+  };
 
   const [draft, setDraft] = useState(() => (first ? withItem(saved, first) : saved));
   const [selectedId, setSelectedId] = useState<string | null>(first);
@@ -46,7 +55,7 @@ export default function ArrangeRoomScreen() {
   const saveRoom = async () => {
     setSaving(true);
     setFailed(false);
-    if (await save(draft)) {
+    if (await save(room, draft)) {
       router.replace({ pathname: '/home', params: { from: 'arranged' } });
     } else {
       setFailed(true);
@@ -63,6 +72,7 @@ export default function ArrangeRoomScreen() {
   return (
     <View style={styles.root}>
       <RoomScene
+        room={room}
         activity="curious"
         placements={draft}
         arrange={{ selectedId, onSelect: setSelectedId, onMove: (itemId, x, y) => change(itemId, { x, y }) }}
@@ -88,19 +98,23 @@ export default function ArrangeRoomScreen() {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.trayContent}
         >
-          {owned.map((itemId) => {
-            const item = findItem(itemId);
-            if (!item) return null;
+          {usable.map((item) => {
+            const itemId = item.id;
             const inRoom = draft.some((placement) => placement.itemId === itemId);
+            const where = inRoom ? 'In here' : getPlace(itemId);
             const chosen = selected?.id === itemId;
             return (
               <Pressable
                 key={itemId}
                 accessibilityRole="button"
-                accessibilityLabel={`${item.name}. ${inRoom ? 'In room' : 'Tap to add'}`}
+                accessibilityLabel={`${item.name}. ${where}`}
                 accessibilityState={{ selected: chosen }}
                 onPress={() => addOrChoose(itemId)}
-                style={[styles.trayItem, portrait ? styles.trayItemPortrait : styles.trayItemLandscape, chosen && styles.chosen]}
+                style={[
+                  styles.trayItem,
+                  portrait ? styles.trayItemPortrait : styles.trayItemLandscape,
+                  chosen && styles.chosen,
+                ]}
               >
                 <View style={styles.thumb}>
                   <ItemArt itemId={itemId} {...fitItem(itemId, 84, 52)} />
@@ -108,14 +122,17 @@ export default function ArrangeRoomScreen() {
                 <AppText numberOfLines={1} style={styles.trayName}>
                   {item.name}
                 </AppText>
-                <AppText style={styles.trayWhere}>{inRoom ? 'In room' : 'Tap to add'}</AppText>
+                <AppText style={styles.trayWhere}>{where}</AppText>
               </Pressable>
             );
           })}
         </ScrollView>
       </View>
 
-      <View pointerEvents="box-none" style={[styles.top, { top: content.top, left: content.left, right: content.right }]}>
+      <View
+        pointerEvents="box-none"
+        style={[styles.top, { top: content.top, left: content.left, right: content.right }]}
+      >
         <View style={styles.line}>
           <AppText variant="bodyLg" accessibilityRole="header" accessibilityLiveRegion="polite">
             {line}
@@ -124,7 +141,7 @@ export default function ArrangeRoomScreen() {
         <View style={styles.buttons}>
           <Button variant="secondary" label="Cancel" onPress={() => router.replace('/home')} />
           <Button variant="secondary" label="Reset" onPress={reset} />
-          <Button label="Save room" disabled={saving} onPress={() => void saveRoom()} />
+          <Button label={`Save ${word}`} disabled={saving} onPress={() => void saveRoom()} />
         </View>
       </View>
 
@@ -134,13 +151,18 @@ export default function ArrangeRoomScreen() {
           style={[
             styles.buttons,
             styles.itemButtons,
-            { right: content.right, bottom: portrait ? Math.max(safe.bottom, nav.margin) + 140 + space[3] : content.bottom },
+            {
+              right: content.right,
+              bottom: portrait ? Math.max(safe.bottom, nav.margin) + 140 + space[3] : content.bottom,
+            },
           ]}
         >
           <Button
             variant="secondary"
             label="Turn around"
-            onPress={() => change(selected.id, { flipped: !draft.find(({ itemId }) => itemId === selected.id)?.flipped })}
+            onPress={() =>
+              change(selected.id, { flipped: !draft.find(({ itemId }) => itemId === selected.id)?.flipped })
+            }
           />
           <Button
             variant="secondary"

@@ -49,7 +49,7 @@ export default function SetupScreen() {
   const changeLook = useLookStore((state) => state.change);
   const subjects = useFocusStore((state) => state.subjects);
   const setFavorites = useFocusStore((state) => state.setFavorites);
-  const placements = useRoomStore((state) => state.placements);
+  const placements = useRoomStore((state) => state.layouts.bedroom);
 
   // Decided once, because finishing changes the profile while this is still on screen.
   const [finished] = useState(profile?.personalizedAt != null);

@@ -10,7 +10,9 @@ import { useFocusStore } from '@/modules/focus/store';
 import { ACHIEVEMENTS } from '@/modules/rewards/achievements';
 import { BadgeIcon, CoinIcon } from '@/modules/rewards/components/icons';
 import { LevelBar } from '@/modules/rewards/components/LevelBar';
+import { getLevel } from '@/modules/rewards/rules';
 import { useProgressStore } from '@/modules/rewards/store';
+import { getOpened } from '@/modules/room/rooms';
 import { colors, fonts, radius, space } from '@/theme';
 
 export default function SessionCompleteScreen() {
@@ -34,8 +36,11 @@ export default function SessionCompleteScreen() {
 
   const coins = reward?.coins ?? 0;
   const badges = ACHIEVEMENTS.filter(({ id }) => reward?.badgeIds.includes(id));
+  const opened = getOpened(getLevel(totalXp - result.creditedMinutes).level, reward?.newLevel ?? 0);
   const news = [
+
     reward?.newLevel && `You reached level ${reward.newLevel}!`,
+    ...opened.map(({ word }) => `The ${word} is open! Find it at Home.`),
     reward?.goalReached && `You reached your ${reward.goalReached} minute goal!`,
   ].filter(Boolean);
 
@@ -74,7 +79,7 @@ export default function SessionCompleteScreen() {
         {badges.map(({ id, name, icon }) => (
           <View key={id} style={styles.badge}>
             <BadgeIcon icon={icon} size={44} earned />
-            <AppText variant="bodyLg">New badge: {name}</AppText>
+            <AppText variant="bodyLg">New badge and trophy: {name}</AppText>
           </View>
         ))}
       </View>

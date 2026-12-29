@@ -25,7 +25,7 @@ each phase before it starts, and the order can change.
 | 7 | Setup and personalization | Built |
 | 8 | Coco's wardrobe, wallpapers, and 15 items | Built |
 | 9 | 15 more items, and items that react | Built |
-| 10 | A second room | Planned |
+| 10 | A garden, and study trophies | Built |
 | 11 | Cloud backup and sync | Being discussed |
 | 12 | Better timer, to-do list, and calendar | Being discussed |
 | 13 | Flashcards | Being discussed |
@@ -54,7 +54,8 @@ Six short steps with large pictures and little typing:
   naps in the bed.
 - Trying an item in the room before getting it.
 - Study trophies to place in the room, earned with badges (Phase 10).
-- A second room, unlocked by level.
+- A second room: a garden that opens at level 5 (Phase 10). Pictures and other
+  wall items stay in the bedroom. An item stands in one place at a time.
 
 All art is original. Avatar World is a reference for variety only.
 

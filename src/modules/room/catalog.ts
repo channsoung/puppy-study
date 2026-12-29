@@ -15,19 +15,20 @@ import { Plant } from './art/Plant';
 import { PuppyBed, PuppyBedFront } from './art/PuppyBed';
 import { PlanetMobile, Robot, Rocket, RocketShadow, StarRug, Telescope } from './art/space';
 import { StarPicture } from './art/StarPicture';
+import { BulbTrophy, HeartTrophy, HourTrophy, MountainTrophy, PawTrophy, StarTrophy } from './art/trophies';
 
 /** Floor items stand on the floor, wall items hang, and rugs lie flat behind everything else. */
 export type Zone = 'floor' | 'wall' | 'rug';
 
 export type Motion = 'bounce' | 'hop' | 'sway' | 'swing' | 'roll' | 'launch';
-export type FloatKind = 'notes' | 'hearts' | 'bubbles' | 'steam';
+export type FloatKind = 'notes' | 'hearts' | 'bubbles' | 'steam' | 'stars';
 
 export interface CatalogItem {
   /** Saved with the child's things. Never change or reuse one. */
   id: string;
   name: string;
   /** Which Collection tab it is in. */
-  theme: 'basics' | 'cozy' | 'garden' | 'space' | 'ocean' | 'bakery' | 'music';
+  theme: 'basics' | 'cozy' | 'garden' | 'space' | 'ocean' | 'bakery' | 'music' | 'trophies';
   zone: Zone;
   /** Coins. Null for things every child starts with. */
   price: number | null;
@@ -94,6 +95,12 @@ export const CATALOG: readonly CatalogItem[] = [
   { id: 'drum', name: 'Drum', theme: 'music', zone: 'floor', price: 10, width: 120, height: 113, x: 820, y: 660, line: 'Boom, boom, boom!', Art: Drum, motion: 'hop', floats: 'notes', sound: 'drum' },
   { id: 'music-box', name: 'Music Box', theme: 'music', zone: 'floor', price: 17, width: 110, height: 121, x: 360, y: 630, line: 'I know this one!', Art: MusicBox, floats: 'notes', sound: 'tune' },
   { id: 'record-player', name: 'Record Player', theme: 'music', zone: 'floor', price: 20, width: 170, height: 160, x: 180, y: 560, line: "Let's dance!", Art: RecordPlayer, floats: 'notes', sound: 'tune' },
+  { id: 'trophy-first-session', name: 'Paw Trophy', theme: 'trophies', zone: 'floor', price: null, width: 92, height: 120, x: 360, y: 442, line: 'Our very first session!', Art: PawTrophy, floats: 'stars' },
+  { id: 'trophy-first-goal', name: 'Star Trophy', theme: 'trophies', zone: 'floor', price: null, width: 92, height: 120, x: 430, y: 442, line: 'You reached your goal!', Art: StarTrophy, floats: 'stars' },
+  { id: 'trophy-three-subjects', name: 'Bright Idea Trophy', theme: 'trophies', zone: 'floor', price: null, width: 92, height: 120, x: 800, y: 442, line: 'You are curious about everything!', Art: BulbTrophy, floats: 'stars' },
+  { id: 'trophy-one-hour', name: 'Hourglass Trophy', theme: 'trophies', zone: 'floor', price: null, width: 92, height: 120, x: 900, y: 650, line: 'One whole hour, together.', Art: HourTrophy, floats: 'stars' },
+  { id: 'trophy-ten-sessions', name: 'Good Company Trophy', theme: 'trophies', zone: 'floor', price: null, width: 92, height: 120, x: 300, y: 660, line: 'Ten times, side by side.', Art: HeartTrophy, floats: 'stars' },
+  { id: 'trophy-five-hours', name: 'Mountain Trophy', theme: 'trophies', zone: 'floor', price: null, width: 92, height: 120, x: 1000, y: 650, line: 'Look how high we climbed!', Art: MountainTrophy, floats: 'stars' },
 ];
 
 export const findItem = (id: string) => CATALOG.find((item) => item.id === id);

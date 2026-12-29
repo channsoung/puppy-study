@@ -1,9 +1,10 @@
 import type { Look } from '@/database/repositories/look';
 import { BANDANAS, COATS, FLOORS, WALLS, WEARABLES, type WearSlot } from '@/modules/look/options';
+import { ACHIEVEMENTS } from '@/modules/rewards/achievements';
 import { CATALOG } from '@/modules/room/catalog';
 
-/** One tile in Collection. Each kind is drawn and used differently. */
-export type ShopItem = { id: string; name: string; price: number | null } & (
+/** One tile in Collection. "earn" is how to get something that is never for sale. Each kind is drawn and used differently. */
+export type ShopItem = { id: string; name: string; price: number | null; earn?: string } & (
   { kind: 'item' } | { kind: 'wear'; slot: WearSlot } | { kind: 'coat' | 'bandana' | 'wall' | 'floor' }
 );
 
@@ -18,6 +19,14 @@ export const SHOP_TABS: readonly { id: string; label: string; items: readonly Sh
   { id: 'ocean', label: 'Ocean', items: things('ocean') },
   { id: 'bakery', label: 'Bakery', items: things('bakery') },
   { id: 'music', label: 'Music', items: things('music') },
+  {
+    id: 'trophies',
+    label: 'Trophies',
+    items: things('trophies').map((item) => ({
+      ...item,
+      earn: ACHIEVEMENTS.find(({ id }) => item.id === `trophy-${id}`)?.how,
+    })),
+  },
   {
     id: 'wear',
     label: 'For Coco',
@@ -43,6 +52,9 @@ export const SHOP_TABS: readonly { id: string; label: string; items: readonly Sh
 ];
 
 const ALL = SHOP_TABS.flatMap(({ items }) => items);
+
+export const isOwned = ({ id, price, earn }: ShopItem, owned: readonly string[]) =>
+  (price === null && earn === undefined) || owned.includes(id);
 
 /** Null for things that are free or unknown, which cannot be bought. */
 export const findPrice = (id: string) => ALL.find((item) => item.id === id)?.price ?? null;

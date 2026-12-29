@@ -42,6 +42,15 @@ function Shape({ kind }: { kind: FloatKind }) {
           <Path d="M13 17 q3 -6 9 -6" fill="none" stroke="#FFFFFF" strokeWidth={3} strokeLinecap="round" />
         </>
       )}
+      {kind === 'stars' && (
+        <Path
+          d="M20 5 L24.5 15 L35 16 L27 23.5 L29.5 34 L20 28.5 L10.5 34 L13 23.5 L5 16 L15.5 15 Z"
+          fill="#F6D98B"
+          stroke="#C99A3F"
+          strokeWidth={2.5}
+          strokeLinejoin="round"
+        />
+      )}
       {kind === 'steam' && (
         <Path
           d="M20 35 C10 28 30 21 20 13 C16 10 18 6 21 4"

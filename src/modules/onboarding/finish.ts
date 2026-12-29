@@ -10,10 +10,11 @@ export async function finishSetup(giftId: string | null): Promise<boolean> {
   if (!gift) return true;
 
   await useRoomStore.getState().load();
-  const { owned, placements, save } = useRoomStore.getState();
+  const { owned, layouts, save } = useRoomStore.getState();
+  const placements = layouts.bedroom;
   // If this fails, the gift is still in the tray when arranging the room.
   if (owned.includes(gift.id) && !placements.some(({ itemId }) => itemId === gift.id)) {
-    await save([...placements, placeInRoom(gift, placements)]);
+    await save('bedroom', [...placements, placeInRoom(gift, placements)]);
   }
   return true;
 }

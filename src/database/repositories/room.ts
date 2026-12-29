@@ -15,9 +15,9 @@ export async function getOwnedItems(db: Database): Promise<string[]> {
   return rows.map(({ itemId }) => itemId);
 }
 
-export async function getLayout(db: Database): Promise<SavedPlacement[]> {
-  const rows = await db.getAllAsync<{ itemId: string; x: number; y: number; flipped: number }>(
-    `SELECT item.catalog_item_id AS itemId, layout.x, layout.y, layout.flipped
+export async function getLayout(db: Database): Promise<(SavedPlacement & { room: string })[]> {
+  const rows = await db.getAllAsync<{ room: string; itemId: string; x: number; y: number; flipped: number }>(
+    `SELECT layout.room, item.catalog_item_id AS itemId, layout.x, layout.y, layout.flipped
      FROM room_layout AS layout JOIN inventory AS item ON item.id = layout.inventory_id
      ORDER BY item.id`,
     [],
@@ -25,15 +25,22 @@ export async function getLayout(db: Database): Promise<SavedPlacement[]> {
   return rows.map((row) => ({ ...row, flipped: row.flipped === 1 }));
 }
 
-/** Replaces the whole layout, or changes nothing if any part fails. */
-export async function saveLayout(db: Database, placements: readonly SavedPlacement[]): Promise<void> {
+/**
+ * Replaces one room's layout, or changes nothing if any part fails. An item stands in one place, so
+ * something put here is taken out of the room it was in.
+ */
+export async function saveLayout(db: Database, room: string, placements: readonly SavedPlacement[]): Promise<void> {
   await db.withTransactionAsync(async () => {
-    await db.runAsync('DELETE FROM room_layout', []);
+    await db.runAsync('DELETE FROM room_layout WHERE room = ?', [room]);
     for (const { itemId, x, y, flipped } of placements) {
+      await db.runAsync(
+        'DELETE FROM room_layout WHERE inventory_id = (SELECT id FROM inventory WHERE catalog_item_id = ?)',
+        [itemId],
+      );
       const added = await db.runAsync(
-        `INSERT INTO room_layout (inventory_id, x, y, flipped)
-         SELECT id, ?, ?, ? FROM inventory WHERE catalog_item_id = ?`,
-        [x, y, flipped ? 1 : 0, itemId],
+        `INSERT INTO room_layout (inventory_id, room, x, y, flipped)
+         SELECT id, ?, ?, ?, ? FROM inventory WHERE catalog_item_id = ?`,
+        [room, x, y, flipped ? 1 : 0, itemId],
       );
       if (Number(added.changes) !== 1) throw new Error(`Cannot place "${itemId}", which is not owned.`);
     }

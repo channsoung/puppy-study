@@ -852,7 +852,7 @@ during implementation.
 | `puppy_progress` | `id`, `total_xp` |
 | `reward_transactions` | `id`, `type`, `amount`, `reference_type`, `reference_id`, `local_date`, `created_at` |
 | `inventory` | `id`, `catalog_item_id`, `acquired_at` |
-| `room_layout` | `id`, `inventory_id` (unique), `x`, `y`, `flipped`, `z_index` |
+| `room_layout` | `id`, `inventory_id` (unique), `room`, `x`, `y`, `flipped`, `z_index` |
 | `user_achievements` | `achievement_id`, `unlocked_at` |
 | `tasks` | `id`, `title`, `subject_id`, `completed_at`, `created_at` |
 

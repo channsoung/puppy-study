@@ -11,10 +11,12 @@ import { useLookStore } from '@/modules/look/store';
 import { useLessMovement } from '@/modules/settings/store';
 import { colors } from '@/theme';
 
+import { GardenBackground } from '../art/GardenBackground';
 import { RoomBackground } from '../art/RoomBackground';
 import { findItem, type CatalogItem } from '../catalog';
 import { COCO, getItemX, getRoomView, ROOM, type Preview } from '../geometry';
 import { COCO_DEPTH, getDepth, type Placement } from '../layout';
+import type { RoomId } from '../rooms';
 import { Evening, Glow } from './Glow';
 import { MovableItem } from './MovableItem';
 import { RoomItem } from './RoomItem';
@@ -27,6 +29,7 @@ const NAP_DEPTH = 0.84;
 
 interface RoomSceneProps {
   activity: PuppyActivity;
+  room?: RoomId;
   placements: readonly Placement[];
   speech?: string;
   onPet?: () => void;
@@ -65,6 +68,7 @@ function useCocoPlace(x: number, y: number, size: number) {
 /** Coco's room, filling the screen. */
 export function RoomScene({
   activity,
+  room = 'bedroom',
   placements,
   speech,
   onPet,
@@ -121,7 +125,11 @@ export function RoomScene({
       style={[preview ? { width, height } : StyleSheet.absoluteFill, styles.room]}
     >
       <View pointerEvents="none" style={place(0, ROOM.top, ROOM.width, ROOM.height)}>
-        <RoomBackground scale={view.scale} wall={pick(WALLS, look.wall)} floor={pick(FLOORS, look.floor)} />
+        {room === 'garden' ? (
+          <GardenBackground scale={view.scale} />
+        ) : (
+          <RoomBackground scale={view.scale} wall={pick(WALLS, look.wall)} floor={pick(FLOORS, look.floor)} />
+        )}
       </View>
       {arrange && (
         <Pressable accessible={false} onPress={() => arrange.onSelect(null)} style={StyleSheet.absoluteFill} />

@@ -31,7 +31,7 @@ export const getTotalXp = (db: Database) =>
   getNumber(db, 'SELECT total_xp AS value FROM puppy_progress WHERE id = 1', []);
 
 /**
- * Pays every ended session that has not been paid: coins, XP, and badges.
+ * Pays every ended session that has not been paid: coins, XP, and badges with their trophies.
  * Call it inside the transaction that ends a session, so both happen or neither does. Calling it
  * again does nothing.
  */
@@ -83,6 +83,10 @@ export async function settleSessions(db: Database, now: number): Promise<void> {
         'INSERT OR IGNORE INTO user_achievements (achievement_id, session_id, unlocked_at) VALUES (?, ?, ?)',
         [achievement.id, id, time],
       );
+      await db.runAsync('INSERT OR IGNORE INTO inventory (catalog_item_id, acquired_at) VALUES (?, ?)', [
+        `trophy-${achievement.id}`,
+        time,
+      ]);
     }
   }
 }

@@ -37,7 +37,7 @@ async function usedInstall() {
   await addSession(db, '2027-01-30', 30);
   await addSession(db, '2027-01-31', 25);
   await buyItem(db, { id: 'plant', price: 8 }, NOW, '2027-01-31');
-  await saveLayout(db, [{ itemId: 'plant', x: 0.25, y: 0.5, flipped: true }]);
+  await saveLayout(db, 'garden', [{ itemId: 'plant', x: 0.25, y: 0.5, flipped: true }]);
   await addTask(db, "Learn 'tricky' words", 'reading', NOW);
   await setTaskDone(db, 1, true, NOW);
   return db;
@@ -75,7 +75,9 @@ test('a new install gets everything back', async () => {
   expect(await getCoinBalance(db)).toBe(await getCoinBalance(old));
   expect(await getTotalXp(db)).toBe(55);
   expect(await getOwnedItems(db)).toContain('plant');
-  expect(await getLayout(db)).toEqual([{ itemId: 'plant', x: 0.25, y: 0.5, flipped: true }]);
+  const layout = await getLayout(db);
+  expect(layout).toHaveLength(4);
+  expect(layout).toContainEqual({ room: 'garden', itemId: 'plant', x: 0.25, y: 0.5, flipped: true });
   expect((await getTasks(db))[0]).toMatchObject({ title: "Learn 'tricky' words", done: true });
   // The PIN stays the one chosen on this iPad.
   expect(await getInstallId(db)).toBe(installId);

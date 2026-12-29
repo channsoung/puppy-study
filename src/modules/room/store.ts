@@ -9,29 +9,42 @@ import { findPrice } from '@/modules/shop/shop';
 import { playSound } from '@/modules/sound/sounds';
 
 import { fromSaved, toSaved, type Placement } from './layout';
+import type { RoomId } from './rooms';
 
 interface RoomState {
   status: 'loading' | 'ready' | 'error';
   /** Catalog IDs, oldest first. */
   owned: string[];
-  placements: Placement[];
+  /** Where things stand in each room. */
+  layouts: Record<RoomId, Placement[]>;
+  /** The room Coco is in. The app always opens in the bedroom. */
+  room: RoomId;
+  enter: (room: RoomId) => void;
   load: () => Promise<void>;
   buy: (itemId: string) => Promise<PurchaseResult | 'failed'>;
   /** Returns false when the room could not be saved. */
-  save: (placements: Placement[]) => Promise<boolean>;
+  save: (room: RoomId, placements: Placement[]) => Promise<boolean>;
 }
 
 export const useRoomStore = create<RoomState>((set, get) => ({
   status: 'loading',
   owned: [],
-  placements: [],
+  layouts: { bedroom: [], garden: [] },
+  room: 'bedroom',
+  enter: (room) => set({ room }),
 
   load: () =>
     inOrder(async () => {
       if (get().status === 'error') set({ status: 'loading' });
       try {
         const db = await getDatabase();
-        set({ status: 'ready', owned: await getOwnedItems(db), placements: fromSaved(await getLayout(db)) });
+        const saved = await getLayout(db);
+        const inRoom = (id: RoomId) => fromSaved(saved.filter(({ room }) => room === id));
+        set({
+          status: 'ready',
+          owned: await getOwnedItems(db),
+          layouts: { bedroom: inRoom('bedroom'), garden: inRoom('garden') },
+        });
       } catch (error) {
         console.error('Could not open the room', error);
         set({ status: 'error' });
@@ -56,11 +69,14 @@ export const useRoomStore = create<RoomState>((set, get) => ({
       }
     }),
 
-  save: (placements) =>
+  save: (room, placements) =>
     inOrder(async () => {
       try {
-        await saveLayout(await getDatabase(), toSaved(placements));
-        set({ placements });
+        await saveLayout(await getDatabase(), room, toSaved(placements));
+        const placed = new Set(placements.map(({ itemId }) => itemId));
+        const without = (items: Placement[]) => items.filter(({ itemId }) => !placed.has(itemId));
+        const { bedroom, garden } = get().layouts;
+        set({ layouts: { bedroom: without(bedroom), garden: without(garden), [room]: placements } });
         return true;
       } catch (error) {
         console.error('Could not save the room', error);

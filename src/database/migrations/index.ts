@@ -4,9 +4,10 @@ import { rewards } from './003-rewards';
 import { room } from './004-room';
 import { parentZone } from './005-parent-zone';
 import { personalization } from './006-personalization';
+import { rooms } from './007-rooms';
 
 /**
  * Ordered list of schema changes. The position in this list is the schema version.
  * Never edit or reorder a migration that has been installed on a device: add a new one.
  */
-export const migrations: readonly string[] = [initial, focusSessions, rewards, room, parentZone, personalization];
+export const migrations: readonly string[] = [initial, focusSessions, rewards, room, parentZone, personalization, rooms];

@@ -17,6 +17,10 @@ Coins, XP, levels, and badges are built. The shop and room are built too. Full r
   cost 713 coins in total, about 17 weeks at 30 minutes a day. Coco's fur, the
   bandana colors, 4 walls, and 3 floors are free.
 - **Gift:** one of three items is free, once, during setup.
+- **Trophies:** each of the six badges also gives a trophy to place. Trophies are
+  never for sale.
+- **Garden:** a second place to decorate. It opens at level 5, after 400 minutes
+  of study, which is about two weeks at 30 minutes a day.
 - **Playing:** every item reacts when tapped at Home. Most bounce, hop, or sway.
   Lamps switch on and dim the room, the ball rolls, the rocket takes off, the
   music items play, and Coco naps in the bed for 12 seconds. Playing earns
