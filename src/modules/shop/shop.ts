@@ -15,6 +15,9 @@ export const SHOP_TABS: readonly { id: string; label: string; items: readonly Sh
   { id: 'cozy', label: 'Cozy', items: things('cozy') },
   { id: 'garden', label: 'Garden', items: things('garden') },
   { id: 'space', label: 'Space', items: things('space') },
+  { id: 'ocean', label: 'Ocean', items: things('ocean') },
+  { id: 'bakery', label: 'Bakery', items: things('bakery') },
+  { id: 'music', label: 'Music', items: things('music') },
   {
     id: 'wear',
     label: 'For Coco',

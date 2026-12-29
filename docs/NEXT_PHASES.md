@@ -24,7 +24,7 @@ each phase before it starts, and the order can change.
 | --- | --- | --- |
 | 7 | Setup and personalization | Built |
 | 8 | Coco's wardrobe, wallpapers, and 15 items | Built |
-| 9 | 15 more items, and items that react | Planned |
+| 9 | 15 more items, and items that react | Built |
 | 10 | A second room | Planned |
 | 11 | Cloud backup and sync | Being discussed |
 | 12 | Better timer, to-do list, and calendar | Being discussed |
@@ -47,16 +47,15 @@ Six short steps with large pictures and little typing:
 
 ## Phases 8 to 10: More to earn
 
-- Themed sets, such as Cozy Bedroom, Garden, Space, Ocean, and Bakery.
+- Themed sets: Cozy Bedroom, Garden, Space, Ocean, Bakery, and Music.
 - Wardrobe for Coco: hats, glasses, bandanas, and costumes.
 - Wallpapers and floors.
 - Items that react when tapped: the lamp lights up, the ball rolls, and Coco
   naps in the bed.
 - Trying an item in the room before getting it.
-- Study trophies to place in the room, earned with badges.
+- Study trophies to place in the room, earned with badges (Phase 10).
 - A second room, unlocked by level.
 
-About 30 items at 20 coins each last roughly three months at 30 minutes a day.
 All art is original. Avatar World is a reference for variety only.
 
 ## Phase 11: Cloud backup and sync

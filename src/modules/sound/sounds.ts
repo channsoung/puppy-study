@@ -3,10 +3,12 @@ import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from 'expo-aud
 import { useAppStore } from '@/modules/settings/store';
 
 import chime from '../../../assets/sounds/chime.wav';
+import drum from '../../../assets/sounds/drum.wav';
 import newItem from '../../../assets/sounds/new-item.wav';
+import tune from '../../../assets/sounds/tune.wav';
 
 /** Extra feedback only. Everything a sound says is also shown on screen. */
-const SOUNDS = { chime, newItem };
+const SOUNDS = { chime, drum, newItem, tune };
 
 const players: Partial<Record<keyof typeof SOUNDS, AudioPlayer>> = {};
 

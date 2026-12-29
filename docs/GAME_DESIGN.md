@@ -13,10 +13,15 @@ Coins, XP, levels, and badges are built. The shop and room are built too. Full r
   lost. They are defined in `src/modules/rewards/achievements.ts`.
 - **Older sessions:** any session finished before rewards existed is paid once
   after the update.
-- **Shop:** 21 room items, 8 things for Coco to wear, 4 wallpapers, and 3 floors
-  cost 477 coins in total, about 11 weeks at 30 minutes a day. Coco's fur, the
+- **Shop:** 36 room items, 8 things for Coco to wear, 4 wallpapers, and 3 floors
+  cost 713 coins in total, about 17 weeks at 30 minutes a day. Coco's fur, the
   bandana colors, 4 walls, and 3 floors are free.
 - **Gift:** one of three items is free, once, during setup.
+- **Playing:** every item reacts when tapped at Home. Most bounce, hop, or sway.
+  Lamps switch on and dim the room, the ball rolls, the rocket takes off, the
+  music items play, and Coco naps in the bed for 12 seconds. Playing earns
+  nothing and is never saved, so it cannot compete with studying. "Less
+  movement" turns off the movement, but not the lamps, sounds, or naps.
 
 Parents can change the daily limit, goal, coin limit, and coin rate in Parent
 Zone. Changes apply to sessions that end after the change.

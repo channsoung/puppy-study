@@ -18,11 +18,13 @@ export const ItemArt = memo(function ItemArt({ itemId, width, height, flipped = 
   return (
     <View
       pointerEvents="none"
-      style={[
-        width === undefined ? StyleSheet.absoluteFill : { width, height },
-        flipped && styles.flipped,
-      ]}
+      style={[width === undefined ? StyleSheet.absoluteFill : { width, height }, flipped && styles.flipped]}
     >
+      {item.Under && (
+        <View style={StyleSheet.absoluteFill}>
+          <item.Under />
+        </View>
+      )}
       <item.Art />
     </View>
   );

@@ -42,9 +42,11 @@ interface Box {
   width: number;
   height: number;
 }
+/** 1 when the smaller one is covered completely, so a big item never hides a small one to save space. */
 const getOverlap = (a: Box, b: Box) =>
-  Math.max(0, Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x)) *
-  Math.max(0, Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y));
+  (Math.max(0, Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x)) *
+    Math.max(0, Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y))) /
+  Math.min(a.width * a.height, b.width * b.height);
 
 /** Puts a new item in its usual place, or in the emptiest spot beside it if something is there. */
 export function placeInRoom(item: CatalogItem, placements: readonly Placement[]): Placement {

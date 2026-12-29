@@ -15,6 +15,7 @@ owner's approval before the next begins.
 | 6 | Polish and release | Built. iPad checks waiting |
 | 7 | Setup and personalization | Built. Device checks waiting |
 | 8 | Wardrobe, wallpapers, and 15 items | Built. Device checks waiting |
+| 9 | 15 more items, and items that react | Built. Device checks waiting |
 
 ## Phase 0 checks on the iPad
 
@@ -103,6 +104,15 @@ From Phase 6, "See every pose" is only in development builds.
 - [ ] The room stays smooth with many items in it.
 - [ ] Changing the nickname, favorites, and Coco's look later works.
 
+## Phase 9 checks on the iPad and an iPhone
+
+- [ ] Every item moves smoothly when tapped, and ends where it started.
+- [ ] The lamps light up and switch off, and buttons stay easy to read.
+- [ ] Coco walks to the bed, naps, and comes back, also when tapped early.
+- [ ] Music and drum sounds are soft, and silent when Sound is off or the device
+      is muted.
+- [ ] With Less movement on, nothing bounces.
+
 ## Next
 
-Phases 9 to 13 are planned in [next phases](NEXT_PHASES.md). None has started.
+Phases 10 to 13 are planned in [next phases](NEXT_PHASES.md). None has started.

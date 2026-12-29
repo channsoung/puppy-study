@@ -1,6 +1,15 @@
 import { CATALOG, findItem } from './catalog';
 import { getItemX, getRoomView, getSavedX } from './geometry';
-import { COCO_DEPTH, fromSaved, getDepth, keepInRoom, placeInRoom, placeNew, toSaved } from './layout';
+import {
+  COCO_DEPTH,
+  fromSaved,
+  getDepth,
+  keepInRoom,
+  placeInRoom,
+  placeNew,
+  toSaved,
+  type Placement,
+} from './layout';
 
 const corners = [-9999, 9999];
 const screens: [string, number, number][] = [
@@ -112,4 +121,22 @@ test('a new item uses its usual place, or an empty spot when something is there'
     spot.x + robot.width <= inTheWay.x || spot.x >= inTheWay.x + plant.width || spot.y + robot.height <= inTheWay.y;
   expect(apart).toBe(true);
   expect(spot).toMatchObject(keepInRoom(robot, spot.x, spot.y));
+});
+
+test('a big new item never covers a small one completely, even in a crowded room', () => {
+  const ids = ['shelf', 'desk', 'teddy', 'bed', 'lamp', 'ball', 'rocket', 'oven', 'music-box'];
+  let room: Placement[] = [];
+  for (const id of ids) room = [...room, placeInRoom(findItem(id)!, room)];
+  const ball = findItem('ball')!;
+  const at = room.find(({ itemId }) => itemId === 'ball')!;
+  for (const other of room) {
+    if (other.itemId === 'ball') continue;
+    const { width, height } = findItem(other.itemId)!;
+    const covers =
+      other.x <= at.x &&
+      other.y <= at.y &&
+      other.x + width >= at.x + ball.width &&
+      other.y + height >= at.y + ball.height;
+    expect(covers).toBe(false);
+  }
 });

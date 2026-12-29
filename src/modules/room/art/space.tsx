@@ -31,7 +31,6 @@ export function Rocket() {
   return (
     <Svg width="100%" height="100%" viewBox="0 0 140 240">
       <G stroke={LINE} strokeWidth={3} strokeLinejoin="round" strokeLinecap="round">
-        <Ellipse cx={70} cy={232} rx={56} ry={7} fill="#514137" opacity={0.14} stroke="none" />
         <Path d="M48 200 L36 230 M92 200 L104 230 M70 206 V230" strokeWidth={6} />
         <Path d="M38 134 C14 150 8 176 12 204 L44 186 Z M102 134 C126 150 132 176 128 204 L96 186 Z" fill="#E58F80" />
         <Path d="M50 198 H90 L84 212 H56 Z" fill="#A9B3BC" />
@@ -100,6 +99,15 @@ export function Telescope() {
         </G>
         <Circle cx={84} cy={108} r={10} fill="#F6D98B" />
       </G>
+    </Svg>
+  );
+}
+
+/** Drawn separately, because it stays on the floor when the rocket takes off. */
+export function RocketShadow() {
+  return (
+    <Svg width="100%" height="100%" viewBox="0 0 140 240">
+      <Ellipse cx={70} cy={232} rx={56} ry={7} fill="#514137" opacity={0.14} />
     </Svg>
   );
 }
