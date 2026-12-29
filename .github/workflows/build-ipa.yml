@@ -1,0 +1,84 @@
+name: Build IPA
+
+# Run by hand: Actions > Build IPA > Run workflow.
+# The IPA is unsigned. SideStore signs it on the iPad, so no Apple account is used here.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-ipa
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    uses: ./.github/workflows/checks.yml
+
+  ipa:
+    needs: checks
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      CI: 1
+      EXPO_NO_TELEMETRY: 1
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: Generate the iOS project
+        run: npx expo prebuild --platform ios
+
+      - name: Build without signing
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          workspace=$(find ios -maxdepth 1 -name '*.xcworkspace')
+          scheme=$(basename "$workspace" .xcworkspace)
+          xcodebuild build \
+            -workspace "$workspace" \
+            -scheme "$scheme" \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY= \
+            > xcodebuild.log 2>&1 || { grep -E 'error:|BUILD FAILED' xcodebuild.log | head -40; tail -60 xcodebuild.log; exit 1; }
+
+      - name: Package the IPA
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: |
+          set -euo pipefail
+          app=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app')
+          plist="$app/Info.plist"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BUILD_NUMBER" "$plist"
+          test -f "$app/main.jsbundle"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' -c 'Print :CFBundleVersion' -c 'Print :MinimumOSVersion' "$plist"
+          mkdir Payload
+          cp -R "$app" Payload/
+          zip -qry PuppyStudy.ipa Payload
+          ls -lh PuppyStudy.ipa
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: PuppyStudy-${{ github.run_number }}
+          path: PuppyStudy.ipa
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Keep the full log if the build failed
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: xcodebuild-log
+          path: xcodebuild.log
+          if-no-files-found: ignore
+          retention-days: 7

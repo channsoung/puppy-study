@@ -1,0 +1,80 @@
+import { DatabaseSync } from 'node:sqlite';
+
+import { migrate } from './migrate';
+import { migrations } from './migrations';
+import { getProfile } from './repositories/profile';
+import { getSettings, saveSettings } from './repositories/settings';
+import type { Database } from './types';
+
+function createTestDatabase(): Database {
+  const sqlite = new DatabaseSync(':memory:');
+  return {
+    execAsync: async (sql) => sqlite.exec(sql),
+    runAsync: async (sql, params) => sqlite.prepare(sql).run(...params),
+    getFirstAsync: async <T>(sql: string, params: (string | number | null)[]) =>
+      (sqlite.prepare(sql).get(...params) as T | undefined) ?? null,
+    withTransactionAsync: async (task) => {
+      sqlite.exec('BEGIN');
+      try {
+        await task();
+        sqlite.exec('COMMIT');
+      } catch (error) {
+        sqlite.exec('ROLLBACK');
+        throw error;
+      }
+    },
+  };
+}
+
+const version = async (db: Database) =>
+  (await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version', []))?.user_version;
+
+test('a new install gets the latest schema and default values', async () => {
+  const db = createTestDatabase();
+  await migrate(db);
+
+  expect(await version(db)).toBe(migrations.length);
+  expect((await getProfile(db)).puppyName).toBe('Coco');
+  expect(await getSettings(db)).toEqual({ soundEnabled: false, reducedMotion: false });
+});
+
+test('opening the app again keeps saved data', async () => {
+  const db = createTestDatabase();
+  await migrate(db);
+  await saveSettings(db, { soundEnabled: true, reducedMotion: true });
+  const before = await getProfile(db);
+
+  await migrate(db);
+
+  expect(await getSettings(db)).toEqual({ soundEnabled: true, reducedMotion: true });
+  expect(await getProfile(db)).toEqual(before);
+});
+
+test('an update runs only the new migration', async () => {
+  const db = createTestDatabase();
+  await migrate(db);
+  await saveSettings(db, { soundEnabled: true, reducedMotion: false });
+
+  await migrate(db, [...migrations, 'CREATE TABLE added_later (id INTEGER PRIMARY KEY)']);
+
+  expect(await version(db)).toBe(migrations.length + 1);
+  expect((await getSettings(db)).soundEnabled).toBe(true);
+});
+
+test('a failed migration leaves the previous version intact', async () => {
+  const db = createTestDatabase();
+  await migrate(db);
+
+  const broken = [...migrations, 'CREATE TABLE half_done (id INTEGER); NOT VALID SQL;'];
+  await expect(migrate(db, broken)).rejects.toThrow();
+
+  expect(await version(db)).toBe(migrations.length);
+  const table = await db.getFirstAsync("SELECT name FROM sqlite_master WHERE name = 'half_done'", []);
+  expect(table).toBeNull();
+});
+
+test('data from a newer app version is refused, not damaged', async () => {
+  const db = createTestDatabase();
+  await db.execAsync(`PRAGMA user_version = ${migrations.length + 1}`);
+  await expect(migrate(db)).rejects.toThrow('only knows version');
+});

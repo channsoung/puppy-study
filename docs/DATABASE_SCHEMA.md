@@ -1,0 +1,23 @@
+# Database schema
+
+SQLite file: `puppy-study.db`. The schema version is stored in
+`PRAGMA user_version`.
+
+## Version 1
+
+| Table | Columns |
+| --- | --- |
+| `app_profile` (one row) | `id`, `puppy_name`, `onboarded_at`, `created_at` |
+| `app_settings` (one row) | `id`, `sound_enabled`, `reduced_motion`, `updated_at` |
+
+Later phases add the other tables in section 12 of the
+[master brief](../puppy-study-claude-master-brief.md).
+
+## Changing the schema
+
+1. Add a file in `src/database/migrations/`, and add it to the end of the list.
+2. Never edit a migration that has been installed on a device.
+3. Add a test that updates existing data.
+4. Update this page.
+
+Each migration runs in a transaction, so a failure leaves the old data intact.
