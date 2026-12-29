@@ -12,7 +12,7 @@ owner's approval before the next begins.
 | 3 | Rewards and progress | Built. iPad checks waiting |
 | 4 | Room customization | Built. iPad checks waiting |
 | 5 | Tasks, Parent Zone, and backup | Built. iPad checks waiting |
-| 6 | Polish and release | Not started |
+| 6 | Polish and release | Built. iPad checks waiting |
 
 ## Phase 0 checks on the iPad
 
@@ -32,7 +32,7 @@ owner's approval before the next begins.
 - [ ] Turning the iPad keeps Coco and the furniture in view.
 - [ ] Settings > See every pose: the owner approves how Coco looks and moves.
 
-Before release, remove "See every pose" from Settings.
+From Phase 6, "See every pose" is only in development builds.
 
 ## Phase 2 checks on the iPad
 
@@ -77,3 +77,17 @@ Before release, remove "See every pose" from Settings.
       before deleting the app.
 - [ ] The chime plays when time is up, and stays quiet when the iPad is muted.
 - [ ] The keyboard does not cover the new task or recovery code boxes.
+
+## Phase 6 checks on the iPad
+
+- [ ] The icon and launch screen show Coco, and look sharp.
+- [ ] The app still runs smoothly after 30 minutes of use.
+- [ ] With larger text turned on in iPadOS, every screen is still usable.
+- [ ] VoiceOver can start, pause, and finish a session.
+- [ ] Sounds are soft, stay quiet when muted, and do not stop music.
+- [ ] Installing this version over an earlier one keeps everything.
+
+## After version 1.0.0
+
+- More shop items. The first six last about two weeks.
+- Other ideas are in the master brief's later additions.

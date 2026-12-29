@@ -1,6 +1,6 @@
 import { StyleSheet, TextInput, type TextInputProps } from 'react-native';
 
-import { colors, fonts, radius, space } from '@/theme';
+import { colors, fonts, maxFontScale, radius, space } from '@/theme';
 
 export function NameField({ style, ...rest }: TextInputProps) {
   return (
@@ -8,6 +8,7 @@ export function NameField({ style, ...rest }: TextInputProps) {
       autoCapitalize="words"
       autoComplete="off"
       autoCorrect={false}
+      maxFontSizeMultiplier={maxFontScale}
       returnKeyType="done"
       selectionColor={colors.primaryEdge}
       {...rest}

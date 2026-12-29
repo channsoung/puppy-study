@@ -55,4 +55,7 @@ export const type = {
   caption: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20 },
 } as const;
 
+/** How far iPadOS larger text can enlarge the app's text before fixed layouts would break. */
+export const maxFontScale = 1.3;
+
 export const touchTarget = { minimum: 44, primary: 56 } as const;

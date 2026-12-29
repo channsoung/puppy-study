@@ -10,6 +10,7 @@ import { placeNew } from './layout';
 import { useRoomStore } from './store';
 
 let mockDb: Database;
+jest.mock('@/modules/sound/sounds', () => ({ playSound: jest.fn() }));
 jest.mock('@/database/client', () => ({ getDatabase: async () => mockDb }));
 
 const room = () => useRoomStore.getState();

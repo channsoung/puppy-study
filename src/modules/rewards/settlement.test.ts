@@ -8,7 +8,7 @@ import { useFocusStore } from '@/modules/focus/store';
 import { selectMinutesToday, useProgressStore } from './store';
 
 let mockDb: Database;
-jest.mock('@/modules/focus/chime', () => ({ playChime: jest.fn() }));
+jest.mock('@/modules/sound/sounds', () => ({ playSound: jest.fn() }));
 jest.mock('@/database/client', () => ({ getDatabase: async () => mockDb }));
 jest.mock('@/modules/focus/notifications', () => ({
   askToNotify: async () => undefined,

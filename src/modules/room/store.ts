@@ -5,6 +5,7 @@ import { inOrder } from '@/database/queue';
 import { buyItem, getLayout, getOwnedItems, saveLayout, type PurchaseResult } from '@/database/repositories/room';
 import { toLocalDate } from '@/modules/focus/session';
 import { useProgressStore } from '@/modules/rewards/store';
+import { playSound } from '@/modules/sound/sounds';
 
 import { findItem } from './catalog';
 import { fromSaved, toSaved, type Placement } from './layout';
@@ -47,6 +48,7 @@ export const useRoomStore = create<RoomState>((set, get) => ({
         const result = await buyItem(db, { id: itemId, price }, now, toLocalDate(now));
         set({ owned: await getOwnedItems(db) });
         await useProgressStore.getState().refresh();
+        if (result === 'bought') void playSound('newItem');
         return result;
       } catch (error) {
         console.error('Could not buy the item', error);

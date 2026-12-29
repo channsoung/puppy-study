@@ -1,5 +1,5 @@
 import { useIsFocused } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
@@ -21,7 +21,8 @@ interface PuppyAvatarProps {
   accessibilityLabel?: string;
 }
 
-export function PuppyAvatar({ activity, size, onPet, accessibilityLabel }: PuppyAvatarProps) {
+/** Memoized, so a ticking countdown beside Coco does not redraw Coco. */
+export const PuppyAvatar = memo(function PuppyAvatar({ activity, size, onPet, accessibilityLabel }: PuppyAvatarProps) {
   const name = useAppStore((state) => state.profile?.puppyName ?? 'Coco');
   const lessMovement = useLessMovement();
   const focused = useIsFocused();
@@ -100,4 +101,4 @@ export function PuppyAvatar({ activity, size, onPet, accessibilityLabel }: Puppy
       {drawing}
     </Pressable>
   );
-}
+});

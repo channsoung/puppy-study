@@ -9,7 +9,7 @@ import { PuppyAvatar } from '@/modules/companion/components/PuppyAvatar';
 import { activities } from '@/modules/companion/poses';
 import { colors, space } from '@/theme';
 
-/** Coco's reference sheet, used to approve the artwork. Remove its entry point before release. */
+/** Coco's reference sheet, for checking artwork. Only development builds link to it. */
 export default function GalleryScreen() {
   const router = useRouter();
   const { safe } = useLayout();

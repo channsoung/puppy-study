@@ -14,9 +14,9 @@ import {
 import type { Database } from '@/database/types';
 import { fitsToday } from '@/modules/rewards/rules';
 import { useProgressStore } from '@/modules/rewards/store';
+import { playSound } from '@/modules/sound/sounds';
 import { useAppStore } from '@/modules/settings/store';
 
-import { playChime } from './chime';
 import { askToNotify, syncEndNotification } from './notifications';
 import { catchUp, finishSession, isActive, pauseSession, resumeSession, startSession, toLocalDate, type Session } from './session';
 
@@ -86,7 +86,7 @@ export const useFocusStore = create<FocusState>((set, get) => {
       const reward = await getReward(db, session);
       if (reward) await useProgressStore.getState().refresh();
       set({ session, reward });
-      if (saved && next.status === 'completed' && useAppStore.getState().settings.soundEnabled) void playChime();
+      if (saved && next.status === 'completed') void playSound('chime');
       await notify(session);
     });
 

@@ -10,7 +10,8 @@ permissions:
 
 concurrency:
   group: build-ipa
-  cancel-in-progress: true
+  # A second run waits. It never cancels one that is already waiting for a Mac.
+  cancel-in-progress: false
 
 jobs:
   checks:

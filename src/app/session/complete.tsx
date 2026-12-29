@@ -1,9 +1,10 @@
 import { Redirect, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
+import { useLayout } from '@/components/useLayout';
 import { PuppyAvatar } from '@/modules/companion/components/PuppyAvatar';
 import { useFocusStore } from '@/modules/focus/store';
 import { ACHIEVEMENTS } from '@/modules/rewards/achievements';
@@ -15,6 +16,7 @@ import { colors, fonts, radius, space } from '@/theme';
 export default function SessionCompleteScreen() {
   const router = useRouter();
   const { height } = useWindowDimensions();
+  const { safe } = useLayout();
   const session = useFocusStore((state) => state.session);
   const subjects = useFocusStore((state) => state.subjects);
   const closeResult = useFocusStore((state) => state.closeResult);
@@ -43,7 +45,10 @@ export default function SessionCompleteScreen() {
   };
 
   return (
-    <View style={styles.root}>
+    <ScrollView
+      style={styles.root}
+      contentContainerStyle={[styles.content, { paddingTop: safe.top + space[6], paddingBottom: safe.bottom + space[6] }]}
+    >
       <PuppyAvatar activity="celebrating" size={Math.min(280, height * 0.3)} />
       <View>
         <AppText variant="display" style={styles.center}>
@@ -76,12 +81,13 @@ export default function SessionCompleteScreen() {
       <View style={styles.action}>
         <Button label="Continue" onPress={() => void done()} />
       </View>
-    </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space[6], padding: space[6], backgroundColor: '#FBEEC8' },
+  root: { flex: 1, backgroundColor: '#FBEEC8' },
+  content: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: space[6], paddingHorizontal: space[6] },
   center: { textAlign: 'center' },
   line: { fontSize: 20, lineHeight: 30 },
   reward: {

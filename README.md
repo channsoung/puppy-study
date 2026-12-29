@@ -3,7 +3,7 @@
 A cozy iPad study companion for children, with a Corgi puppy named Coco.
 It works offline, has no ads or accounts, and keeps its data on the iPad.
 
-**Status:** Phase 5, tasks, Parent Zone, and backup. See the [roadmap](docs/DEVELOPMENT_ROADMAP.md).
+**Status:** Version 1.0.0. Every phase is built, and the last iPad checks are waiting. See the [roadmap](docs/DEVELOPMENT_ROADMAP.md).
 
 ## Set up on Windows
 
@@ -30,14 +30,7 @@ test.
 
 ## Install on the iPad
 
-1. On GitHub, open **Actions > Build IPA > Run workflow**.
-2. When it finishes, download the `PuppyStudy` file at the bottom of the run
-   page. You must be signed in to GitHub.
-3. Unzip it to get `PuppyStudy.ipa`, and save that to the Files app on the iPad.
-4. In SideStore, open **My Apps**, tap **+**, and choose the IPA.
-
-SideStore needs its VPN turned on to install or refresh apps. With a free Apple
-account, refresh the app at least every 7 days.
+Follow the [install and refresh guide](docs/INSTALL_GUIDE.md).
 
 **Install updates over the existing app. Deleting the app erases its data.**
 

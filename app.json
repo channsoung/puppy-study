@@ -3,7 +3,7 @@
     "name": "Puppy Study",
     "slug": "puppy-study",
     "scheme": "puppystudy",
-    "version": "0.1.0",
+    "version": "1.0.0",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -32,8 +32,8 @@
         "expo-splash-screen",
         {
           "backgroundColor": "#FFF8EC",
-          "image": "./assets/icon.png",
-          "imageWidth": 160
+          "image": "./assets/splash.png",
+          "imageWidth": 200
         }
       ],
       [

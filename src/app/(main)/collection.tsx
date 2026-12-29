@@ -180,7 +180,7 @@ const styles = StyleSheet.create({
     borderColor: colors.borderSubtle,
     backgroundColor: colors.surface,
   },
-  tileOn: { borderColor: colors.primaryEdge },
+  tileOn: { borderColor: colors.outline },
   thumb: { flex: 1, justifyContent: 'center' },
   gap: { flex: 1 },
 });

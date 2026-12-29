@@ -35,4 +35,4 @@ with a few changes, so Coco always looks like the same puppy.
   the screen is not in view.
 
 To add a pose, add one entry to `poses.ts`. It appears in the gallery
-automatically.
+automatically. In a development build, open Settings > See every pose.

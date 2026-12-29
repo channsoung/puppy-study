@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Modal, StyleSheet, Switch, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, ScrollView, StyleSheet, Switch, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
@@ -48,39 +48,42 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
     >
       <KeyboardAvoidingView behavior="padding" style={styles.backdrop}>
         <View accessibilityViewIsModal style={styles.panel}>
-          <AppText variant="h1">Settings</AppText>
-          <View style={styles.group}>
-            <AppText variant="bodyLg">Puppy&apos;s name</AppText>
-            <NameField
-              accessibilityLabel="Puppy's name"
-              value={name}
-              onChangeText={setName}
-              maxLength={MAX_NAME_LENGTH}
-            />
-          </View>
-          <View style={styles.row}>
-            <AppText variant="bodyLg">Less movement</AppText>
-            <Switch
-              accessibilityLabel="Less movement"
-              value={lessMovement}
-              onValueChange={(reducedMotion) => void updateSettings({ reducedMotion })}
-              trackColor={{ true: colors.success, false: colors.disabled }}
-            />
-          </View>
-          <View style={styles.row}>
-            <AppText variant="bodyLg">Sound</AppText>
-            <Switch
-              accessibilityLabel="Sound"
-              value={sound}
-              onValueChange={(soundEnabled) => void updateSettings({ soundEnabled })}
-              trackColor={{ true: colors.success, false: colors.disabled }}
-            />
-          </View>
-          {failed && <AppText>That didn&apos;t save. Please try again.</AppText>}
-          <Button variant="secondary" label="Parent Zone" onPress={() => void goTo('/parent')} />
-          {/* For the Phase 1 art review. Remove before release. */}
-          <Button variant="secondary" label="See every pose" onPress={() => void goTo('/gallery')} />
-          <Button label="Done" onPress={() => void done()} />
+          {/* Scrolls when the keyboard leaves too little room. */}
+          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
+            <AppText variant="h1">Settings</AppText>
+            <View style={styles.group}>
+              <AppText variant="bodyLg">Puppy&apos;s name</AppText>
+              <NameField
+                accessibilityLabel="Puppy's name"
+                value={name}
+                onChangeText={setName}
+                maxLength={MAX_NAME_LENGTH}
+              />
+            </View>
+            <View style={styles.row}>
+              <AppText variant="bodyLg">Less movement</AppText>
+              <Switch
+                accessibilityLabel="Less movement"
+                value={lessMovement}
+                onValueChange={(reducedMotion) => void updateSettings({ reducedMotion })}
+                trackColor={{ true: colors.success, false: colors.disabled }}
+              />
+            </View>
+            <View style={styles.row}>
+              <AppText variant="bodyLg">Sound</AppText>
+              <Switch
+                accessibilityLabel="Sound"
+                value={sound}
+                onValueChange={(soundEnabled) => void updateSettings({ soundEnabled })}
+                trackColor={{ true: colors.success, false: colors.disabled }}
+              />
+            </View>
+            {failed && <AppText>That didn&apos;t save. Please try again.</AppText>}
+            <Button variant="secondary" label="Parent Zone" onPress={() => void goTo('/parent')} />
+            {/* For checking artwork. It is not in the installed app. */}
+            {__DEV__ && <Button variant="secondary" label="See every pose" onPress={() => void goTo('/gallery')} />}
+            <Button label="Done" onPress={() => void done()} />
+          </ScrollView>
         </View>
       </KeyboardAvoidingView>
     </Modal>
@@ -92,11 +95,12 @@ const styles = StyleSheet.create({
   panel: {
     width: '90%',
     maxWidth: 520,
-    padding: space[8],
-    gap: space[4],
+    maxHeight: '94%',
+    overflow: 'hidden',
     borderRadius: radius.xxl,
     backgroundColor: colors.surfaceElevated,
   },
+  content: { padding: space[8], gap: space[4] },
   group: { gap: space[2] },
   row: { minHeight: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
 });

@@ -134,7 +134,7 @@ const styles = StyleSheet.create({
     bottom: -6,
     borderRadius: radius.lg,
     borderWidth: 4,
-    borderColor: colors.primary,
+    borderColor: colors.outline,
     backgroundColor: 'rgba(255, 252, 245, 0.45)',
   },
 });
