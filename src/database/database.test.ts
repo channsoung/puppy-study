@@ -2,7 +2,7 @@ import { DatabaseSync } from 'node:sqlite';
 
 import { migrate } from './migrate';
 import { migrations } from './migrations';
-import { getProfile } from './repositories/profile';
+import { finishOnboarding, getProfile, savePuppyName } from './repositories/profile';
 import { getSettings, saveSettings } from './repositories/settings';
 import type { Database } from './types';
 
@@ -77,4 +77,17 @@ test('data from a newer app version is refused, not damaged', async () => {
   const db = createTestDatabase();
   await db.execAsync(`PRAGMA user_version = ${migrations.length + 1}`);
   await expect(migrate(db)).rejects.toThrow('only knows version');
+});
+
+test('the puppy name is saved, and onboarding keeps its first date', async () => {
+  const db = createTestDatabase();
+  await migrate(db);
+  expect((await getProfile(db)).onboardedAt).toBeNull();
+
+  await savePuppyName(db, 'Biscuit');
+  await finishOnboarding(db, new Date('2027-01-01T08:00:00Z'));
+  await finishOnboarding(db, new Date('2027-02-02T08:00:00Z'));
+
+  expect(await getProfile(db)).toMatchObject({ puppyName: 'Biscuit', onboardedAt: '2027-01-01T08:00:00.000Z' });
+  await expect(savePuppyName(db, '')).rejects.toThrow();
 });

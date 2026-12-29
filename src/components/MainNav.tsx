@@ -3,7 +3,9 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { AppText } from '@/components/AppText';
-import { colors, radius, space } from '@/theme';
+import { Logo } from '@/components/Logo';
+import { NAV, useLayout } from '@/components/useLayout';
+import { colors, fonts, radius, space } from '@/theme';
 
 const ITEMS = [
   { href: '/home', label: 'Home', icon: 'M4 11 L12 4 L20 11 V20 H14.5 V14 H9.5 V20 H4 Z' },
@@ -21,12 +23,25 @@ const ITEMS = [
   },
 ] as const;
 
-export function MainNav({ portrait }: { portrait: boolean }) {
+export function MainNav() {
+  const { portrait, safe } = useLayout();
   const pathname = usePathname();
   const router = useRouter();
 
   return (
-    <View accessibilityRole="tablist" style={[styles.nav, portrait ? styles.bottom : styles.side]}>
+    <View accessibilityRole="tablist" style={[
+        styles.nav,
+        portrait
+          ? [styles.bottom, { bottom: Math.max(safe.bottom, NAV.margin) }]
+          : { width: NAV.width, left: safe.left + NAV.margin, top: safe.top + NAV.margin, bottom: Math.max(safe.bottom, NAV.margin) },
+      ]}
+    >
+      {!portrait && (
+        <View style={styles.brand}>
+          <Logo size={44} />
+          <AppText style={styles.brandName}>Puppy{'\n'}Study</AppText>
+        </View>
+      )}
       {ITEMS.map(({ href, label, icon }) => {
         const selected = pathname === href;
         return (
@@ -36,7 +51,7 @@ export function MainNav({ portrait }: { portrait: boolean }) {
             accessibilityLabel={label}
             accessibilityState={{ selected }}
             onPress={() => router.navigate(href)}
-            style={[styles.item, portrait && styles.itemPortrait, selected && styles.selected]}
+            style={[styles.item, selected && styles.selected]}
           >
             <Svg width={26} height={26} viewBox="0 0 24 24" fill="none">
               <Path
@@ -63,18 +78,20 @@ const styles = StyleSheet.create({
     borderColor: colors.borderSubtle,
     padding: space[2],
     gap: space[2],
-    margin: space[5],
+    position: 'absolute',
   },
-  side: { width: 136 },
-  bottom: { flexDirection: 'row', height: 108 },
+  bottom: { flexDirection: 'row', height: NAV.height, left: NAV.margin, right: NAV.margin },
+  brand: { alignItems: 'center', gap: space[1], paddingTop: space[2], paddingBottom: space[3] },
+  brandName: { fontFamily: fonts.headingHeavy, fontSize: 17, lineHeight: 19, textAlign: 'center' },
   item: {
-    minHeight: 84,
+    flex: 1,
+    minHeight: 56,
+    maxHeight: 104,
     borderRadius: radius.lg,
     alignItems: 'center',
     justifyContent: 'center',
     gap: space[1],
   },
-  itemPortrait: { flex: 1 },
   selected: { backgroundColor: colors.selected },
-  selectedLabel: { fontFamily: 'NunitoSans_700Bold' },
+  selectedLabel: { fontFamily: fonts.bodyStrong },
 });

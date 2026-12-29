@@ -1,25 +1,19 @@
 import { Slot } from 'expo-router';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { StyleSheet, View } from 'react-native';
 
 import { MainNav } from '@/components/MainNav';
 import { colors } from '@/theme';
 
+/** Screens fill the display and the navigation floats above them. */
 export default function MainLayout() {
-  const { width, height } = useWindowDimensions();
-  const portrait = height > width;
-
   return (
-    <SafeAreaView style={[styles.root, { flexDirection: portrait ? 'column-reverse' : 'row' }]}>
-      <MainNav portrait={portrait} />
-      <View style={styles.content}>
-        <Slot />
-      </View>
-    </SafeAreaView>
+    <View style={styles.root}>
+      <Slot />
+      <MainNav />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.background },
-  content: { flex: 1 },
 });

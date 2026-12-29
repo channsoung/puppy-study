@@ -6,8 +6,8 @@ owner's approval before the next begins.
 
 | Phase | Goal | Status |
 | --- | --- | --- |
-| 0 | Foundation | In progress |
-| 1 | Coco and the room | Not started |
+| 0 | Foundation | Built. iPad checks waiting |
+| 1 | Coco and the room | Built. iPad checks and art approval waiting |
 | 2 | Focus timer | Not started |
 | 3 | Rewards and progress | Not started |
 | 4 | Room customization | Not started |
@@ -17,8 +17,19 @@ owner's approval before the next begins.
 ## Phase 0 checks on the iPad
 
 - [ ] The IPA installs through SideStore and opens.
-- [ ] Coco's movement is smooth, and tapping tilts the head.
+- [ ] Coco's movement is smooth.
 - [ ] Landscape and portrait both look right.
 - [ ] "Less movement" stops Coco and stays on after reopening the app.
-- [ ] A second build installed over the first keeps the saved date and switch.
+- [ ] A second build installed over the first keeps the puppy's name and the
+      "Less movement" switch.
 - [ ] A daily development method works, either Expo Go or a development build.
+
+## Phase 1 checks on the iPad
+
+- [ ] Welcome, naming, and first room work, and the keyboard does not cover the
+      name field or button in either orientation.
+- [ ] Tapping Coco gives a happy reaction, then Coco settles.
+- [ ] Turning the iPad keeps Coco and the furniture in view.
+- [ ] Settings > See every pose: the owner approves how Coco looks and moves.
+
+Before release, remove "See every pose" from Settings.

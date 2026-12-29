@@ -1,47 +1,81 @@
-import { ScrollView, StyleSheet, Switch, useWindowDimensions, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
+import { AccessibilityInfo, Pressable, StyleSheet, View } from 'react-native';
+import Svg, { Circle, Path } from 'react-native-svg';
 
-import { AppText } from '@/components/AppText';
-import { Card } from '@/components/Card';
-import { CocoAnimationTest } from '@/modules/companion/components/CocoAnimationTest';
-import { useAppStore } from '@/modules/settings/store';
-import { colors, space } from '@/theme';
+import { Button } from '@/components/Button';
+import { useLayout } from '@/components/useLayout';
+import { RoomScene } from '@/modules/room/components/RoomScene';
+import { SettingsPanel } from '@/modules/settings/components/SettingsPanel';
+import { colors, radius } from '@/theme';
 
-/** Phase 0 check screen. Phase 1 replaces it with Coco's room. */
+const GREETING = "Hi! I'm happy to see you.";
+const PET_LINES = ['That tickles!', 'Best ear scratch ever.', 'I saved you a spot.', 'Can we read about foxes?'];
+const SPEECH_MS = 3600;
+
 export default function HomeScreen() {
-  const { width, height } = useWindowDimensions();
-  const portrait = height > width;
-  const profile = useAppStore((state) => state.profile);
-  const settings = useAppStore((state) => state.settings);
-  const updateSettings = useAppStore((state) => state.updateSettings);
+  const router = useRouter();
+  const { portrait, content } = useLayout();
+  const [speech, setSpeech] = useState(GREETING);
+  const [showSettings, setShowSettings] = useState(false);
+  const pets = useRef(0);
+  const hush = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(
+    () => () => {
+      if (hush.current) clearTimeout(hush.current);
+    },
+    [],
+  );
+
+  const say = (text: string) => {
+    if (hush.current) clearTimeout(hush.current);
+    setSpeech(text);
+    AccessibilityInfo.announceForAccessibility(text);
+    hush.current = setTimeout(() => setSpeech(GREETING), SPEECH_MS);
+  };
+
+  const pet = () => {
+    say(PET_LINES[pets.current % PET_LINES.length] ?? GREETING);
+    pets.current += 1;
+  };
 
   return (
-    <ScrollView contentContainerStyle={[styles.root, { flexDirection: portrait ? 'column' : 'row' }]}>
-      <CocoAnimationTest size={portrait ? 400 : 440} reducedMotion={settings.reducedMotion} />
-      <Card style={styles.card}>
-        <AppText variant="h1">Foundation check</AppText>
-        <AppText>Tap {profile?.puppyName ?? 'Coco'} to see a head tilt.</AppText>
-        <View style={styles.row}>
-          <AppText variant="bodyLg">Less movement</AppText>
-          <Switch
-            accessibilityLabel="Less movement"
-            value={settings.reducedMotion}
-            onValueChange={(reducedMotion) => void updateSettings({ reducedMotion })}
-            trackColor={{ true: colors.success, false: colors.disabled }}
-          />
-        </View>
-        <AppText tone="secondary">
-          Saved data created: {profile ? new Date(profile.createdAt).toLocaleString() : 'not available'}
-        </AppText>
-        <AppText tone="secondary">
-          After updating the app, this date and the switch above should not change.
-        </AppText>
-      </Card>
-    </ScrollView>
+    <View style={styles.root}>
+      <RoomScene activity="idle" speech={speech} onPet={pet} onItemPress={(item) => say(item.line)} />
+      {/* Landscape centers the button under Coco, who sits right of the middle. */}
+      <View pointerEvents="box-none" style={[styles.start, { bottom: content.bottom - 10, left: portrait ? 0 : '7.2%' }]}>
+        <Button label="Start studying" onPress={() => router.navigate('/focus')} />
+      </View>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Settings"
+        onPress={() => setShowSettings(true)}
+        style={[styles.settings, { top: content.top, right: content.right }]}
+      >
+        <Svg width={24} height={24} viewBox="0 0 24 24" fill="none">
+          <Path d="M4 7 H11 M17 7 H20 M4 17 H7 M13 17 H20" stroke={colors.textPrimary} strokeWidth={2} strokeLinecap="round" />
+          <Circle cx={14} cy={7} r={3} stroke={colors.textPrimary} strokeWidth={2} />
+          <Circle cx={10} cy={17} r={3} stroke={colors.textPrimary} strokeWidth={2} />
+        </Svg>
+      </Pressable>
+      {showSettings && <SettingsPanel onClose={() => setShowSettings(false)} />}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: space[10], padding: space[8] },
-  card: { width: 360 },
-  row: { minHeight: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  root: { flex: 1 },
+  start: { position: 'absolute', right: 0, alignItems: 'center' },
+  settings: {
+    position: 'absolute',
+    width: 52,
+    height: 52,
+    borderRadius: radius.full,
+    borderWidth: 1.5,
+    borderColor: colors.borderSubtle,
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });
