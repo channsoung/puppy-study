@@ -4,6 +4,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
+import { useBack } from '@/components/useBack';
 import { useLayout } from '@/components/useLayout';
 import { findItem } from '@/modules/room/catalog';
 import { fitItem, ItemArt } from '@/modules/room/components/ItemArt';
@@ -53,6 +54,8 @@ export default function ArrangeRoomScreen() {
     setDraft(saved);
     setSelectedId(null);
   };
+  const leave = () => router.replace('/home');
+  useBack(leave);
   const saveRoom = async () => {
     setSaving(true);
     setFailed(false);
@@ -145,7 +148,7 @@ export default function ArrangeRoomScreen() {
           </AppText>
         </View>
         <View style={styles.buttons}>
-          <Button variant="secondary" label="Cancel" onPress={() => router.replace('/home')} />
+          <Button variant="secondary" label="Cancel" onPress={leave} />
           <Button variant="secondary" label="Reset" onPress={reset} />
           <Button label={`Save ${word}`} disabled={saving} onPress={() => void saveRoom()} />
         </View>

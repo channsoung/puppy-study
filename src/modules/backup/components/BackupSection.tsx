@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
@@ -61,8 +61,10 @@ export function BackupSection() {
     <View style={styles.section}>
       <AppText variant="h2">Backup</AppText>
       <AppText tone="secondary">
-        Deleting the app deletes everything in it. Choose &quot;Save to Files&quot;, and pick iCloud Drive to keep a
-        copy off this device.
+        Deleting the app deletes everything in it.{' '}
+        {Platform.OS === 'android'
+          ? 'Choose Google Drive, or another place off this device, to keep a copy.'
+          : 'Choose "Save to Files", and pick iCloud Drive to keep a copy off this device.'}
       </AppText>
       <View style={styles.buttons}>
         <Button label="Save a backup" disabled={busy} onPress={() => void save()} />

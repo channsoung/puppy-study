@@ -3,12 +3,13 @@
     "name": "Puppy Study",
     "slug": "puppy-study",
     "scheme": "puppystudy",
-    "version": "1.4.1",
+    "version": "1.5.0",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "platforms": [
       "ios",
+      "android",
       "web"
     ],
     "ios": {
@@ -30,6 +31,22 @@
         ]
       }
     },
+    "android": {
+      "package": "com.channsoung.puppystudy",
+      "versionCode": 1,
+      "allowBackup": false,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/android/icon-foreground.png",
+        "monochromeImage": "./assets/android/icon-monochrome.png",
+        "backgroundColor": "#C9DDE4"
+      },
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.RECORD_AUDIO"
+      ]
+    },
     "web": {
       "favicon": "./assets/favicon.png",
       "bundler": "metro",
@@ -44,12 +61,17 @@
         {
           "backgroundColor": "#FFF8EC",
           "image": "./assets/splash.png",
-          "imageWidth": 200
+          "imageWidth": 200,
+          "android": {
+            "imageWidth": 180
+          }
         }
       ],
       [
         "expo-notifications",
         {
+          "icon": "./assets/android/notification.png",
+          "color": "#95674B",
           "enableRemoteNotifications": false
         }
       ],

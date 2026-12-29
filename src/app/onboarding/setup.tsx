@@ -1,8 +1,9 @@
 import { Redirect, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { BackHandler, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
+import { useBack } from '@/components/useBack';
 import { useCompact } from '@/components/useLayout';
 import { NameField } from '@/components/NameField';
 import type { Look } from '@/database/repositories/look';
@@ -67,6 +68,13 @@ export default function SetupScreen() {
   const [settingPin, setSettingPin] = useState(false);
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
+
+  const goBack = () => {
+    if (settingPin) setSettingPin(false);
+    else if (index > 0) setIndex(index - 1);
+    else BackHandler.exitApp();
+  };
+  useBack(goBack);
 
   if (finished) return <Redirect href="/" />;
   if (settingPin) {
@@ -173,7 +181,7 @@ export default function SetupScreen() {
       nextLabel={last ? 'All done!' : 'Next'}
       nextDisabled={saving || (step === 'puppy' && name === null) || (step === 'gift' && giftId === null)}
       onNext={() => void next()}
-      onBack={index > 0 ? () => setIndex(index - 1) : undefined}
+      onBack={index > 0 ? goBack : undefined}
     >
       {failed && <AppText>That didn&apos;t save. Please try again.</AppText>}
 

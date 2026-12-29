@@ -53,6 +53,8 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
   return (
     <Modal
       transparent
+      statusBarTranslucent
+      navigationBarTranslucent
       animationType="fade"
       onRequestClose={() => void done()}
       supportedOrientations={['portrait', 'portrait-upside-down', 'landscape-left', 'landscape-right']}

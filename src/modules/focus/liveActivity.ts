@@ -11,7 +11,7 @@ interface StudyActivity {
 /** Missing in the browser. The timer never depends on it. */
 const native = requireOptionalNativeModule<StudyActivity>('StudyActivity');
 
-/** Makes the lock screen match the session. iOS does the counting. */
+/** Makes the lock screen match the session. The device does the counting. */
 export async function syncLiveActivity(session: Session | null, subject: string): Promise<void> {
   if (!native) return;
   try {

@@ -1,6 +1,6 @@
 {
   "name": "puppy-study",
-  "version": "1.4.1",
+  "version": "1.5.0",
   "main": "expo-router/entry",
   "dependencies": {
     "@expo-google-fonts/nunito": "^0.4.2",
@@ -50,7 +50,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
     "test": "jest",
-    "doctor": "expo install --check"
+    "doctor": "expo install --check",
+    "android:key": "node scripts/make-android-key.js"
   },
   "private": true,
   "jest": {

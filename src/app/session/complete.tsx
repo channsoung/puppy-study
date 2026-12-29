@@ -4,6 +4,7 @@ import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native'
 
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
+import { useBack } from '@/components/useBack';
 import { useLayout } from '@/components/useLayout';
 import { PuppyAvatar } from '@/modules/companion/components/PuppyAvatar';
 import { useFocusStore } from '@/modules/focus/store';
@@ -28,6 +29,12 @@ export default function SessionCompleteScreen() {
   const totalXp = useProgressStore((state) => state.totalXp);
   const [failed, setFailed] = useState(false);
 
+  const done = async () => {
+    if (await closeResult()) router.replace('/home');
+    else setFailed(true);
+  };
+  useBack(() => void done());
+
   if (result?.status !== 'completed' && result?.status !== 'finished_early') return <Redirect href="/home" />;
 
   const subject = subjects.find(({ id }) => id === result.subjectId);
@@ -42,11 +49,6 @@ export default function SessionCompleteScreen() {
     ...opened.map(({ word }) => `The ${word} is open! Find it at Home.`),
     reward?.goalReached && `You reached your ${reward.goalReached} minute goal!`,
   ].filter(Boolean);
-
-  const done = async () => {
-    if (await closeResult()) router.replace('/home');
-    else setFailed(true);
-  };
 
   return (
     <ScrollView

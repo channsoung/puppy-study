@@ -17,6 +17,8 @@ owner's approval before the next begins.
 | 8 | Wardrobe, wallpapers, and 15 items | Built. Device checks waiting |
 | 9 | 15 more items, and items that react | Built. Device checks waiting |
 | 10 | A garden, and study trophies | Built. Device checks waiting |
+| 11 | Cloud backup and sync | Steps 1 and 2 built. Device checks waiting |
+| 14 | Android phones and tablets | Built. First build and device checks waiting |
 
 ## Phase 0 checks on the iPad
 
@@ -146,6 +148,24 @@ one more of the free account's 10 App IDs a week.
 - [ ] Pause and lock. It says Paused, and the time stands still. Resume continues it.
 - [ ] When time is up, the message arrives, and the countdown says Done.
 - [ ] Open the app. The countdown goes away.
+
+## Phase 14 checks on an Android device
+
+- [ ] The APK installs and opens, and the icon shows Coco's whole face.
+- [ ] A second build installs over the first and keeps everything.
+- [ ] On a phone the app stays upright. On a tablet it turns.
+- [ ] Nothing is under the camera, the status bar, or the buttons at the bottom.
+- [ ] Coco and dragging items are smooth.
+- [ ] Start a session and allow notifications. The countdown shows in the
+      notifications and on the lock screen, and stands still while paused.
+- [ ] With the screen off, the message arrives when time is up.
+- [ ] The keyboard does not cover the box being typed in: setup, Settings, and
+      Parent Zone.
+- [ ] Back goes one step back in setup, and to Home from Arrange room.
+- [ ] Save a backup to Google Drive, then restore it. Parent Zone stays open
+      while choosing the file, and locks after leaving the app.
+- [ ] Sounds are silent when the device is on silent or vibrate.
+- [ ] Online family works between an Android device and an iPhone or iPad.
 
 ## Next
 

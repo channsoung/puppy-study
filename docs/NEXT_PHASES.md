@@ -29,6 +29,7 @@ each phase before it starts, and the order can change.
 | 11 | Cloud backup and sync | Steps 1 and 2 built |
 | 12 | Better timer, to-do list, and calendar | Being discussed |
 | 13 | Flashcards | Being discussed |
+| 14 | Android phones and tablets | Built, before Phase 12. Device checks waiting |
 
 ## Phase 7: Setup and personalization
 
@@ -103,6 +104,29 @@ Before building:
 
 - Sets of cards with a front and back, made by the child or a parent.
 - Quiz with "I knew it" and "Still learning". No failing score.
+
+## Phase 14: Android
+
+The owner chose to do this before Phase 12. It is the same app and the same
+code, so later phases reach both kinds of device.
+
+- One APK for phones and tablets with Android 7 or newer, built on GitHub and
+  installed directly. There is no store, and no weekly refresh.
+- Signed with the owner's own key, kept in GitHub's secrets and outside this
+  public repository.
+- Phones stay upright, and tablets turn, as on iPhone and iPad.
+- The countdown is a quiet notification, which also shows on the lock screen.
+- "Time is up" uses an exact alarm, so it arrives on time while the device
+  sleeps.
+- The back button goes back one step in setup, and to Home from Arrange room,
+  the result, and Parent Zone.
+- Backups and online family are the same on both, so a parent with an Android
+  phone can manage a child on an iPad, and the other way around.
+- The app is left out of Android's own backup to Google, because its data stays
+  on the device unless a parent chooses otherwise.
+
+Not included: Google Play. It needs a paid account and extra review for
+children's apps.
 
 ## Compared with Study Bunny
 

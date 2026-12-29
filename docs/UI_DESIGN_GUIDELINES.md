@@ -8,7 +8,7 @@ Use theme tokens instead of raw values in screens. Artwork colors stay with
 the artwork. Text contrast is at least 4.5:1, and touch targets are at least
 44 pt.
 
-| | iPad | iPhone (shorter side under 600) |
+| | iPad and Android tablet | iPhone and Android phone (shorter side under 600) |
 |---|---|---|
 | Text sizes | `type` | `phoneType`, chosen by `AppText` |
 | Child-facing text | At least 16 pt | At least 15 pt, and 13 pt for small notes |

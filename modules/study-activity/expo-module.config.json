@@ -1,4 +1,5 @@
 {
-  "platforms": ["ios"],
-  "ios": { "modules": ["StudyActivityModule"] }
+  "platforms": ["ios", "android"],
+  "ios": { "modules": ["StudyActivityModule"] },
+  "android": { "modules": ["com.channsoung.studyactivity.StudyActivityModule"] }
 }
