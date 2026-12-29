@@ -20,6 +20,13 @@ export async function savePuppyName(db: Database, name: string): Promise<void> {
   await db.runAsync('UPDATE app_profile SET puppy_name = ? WHERE id = 1', [name]);
 }
 
+/** Different on every install. Ties the Parent PIN to this copy of the app's data. */
+export async function getInstallId(db: Database): Promise<string> {
+  const row = await db.getFirstAsync<{ id: string | null }>('SELECT install_id AS id FROM app_profile WHERE id = 1', []);
+  if (!row?.id) throw new Error('The install ID is missing.');
+  return row.id;
+}
+
 /** Keeps the first date if it is called again. */
 export async function finishOnboarding(db: Database, now: Date = new Date()): Promise<void> {
   await db.runAsync('UPDATE app_profile SET onboarded_at = COALESCE(onboarded_at, ?) WHERE id = 1', [

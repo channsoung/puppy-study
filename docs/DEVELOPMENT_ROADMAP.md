@@ -11,12 +11,12 @@ owner's approval before the next begins.
 | 2 | Focus timer | Built. iPad checks waiting |
 | 3 | Rewards and progress | Built. iPad checks waiting |
 | 4 | Room customization | Built. iPad checks waiting |
-| 5 | Tasks, Parent Zone, and backup | Not started |
+| 5 | Tasks, Parent Zone, and backup | Built. iPad checks waiting |
 | 6 | Polish and release | Not started |
 
 ## Phase 0 checks on the iPad
 
-- [ ] The IPA installs through SideStore and opens.
+- [x] The IPA installs through SideStore and opens.
 - [ ] Coco's movement is smooth.
 - [ ] Landscape and portrait both look right.
 - [ ] "Less movement" stops Coco and stays on after reopening the app.
@@ -63,3 +63,17 @@ Before release, remove "See every pose" from Settings.
       iPad.
 - [ ] Buying takes the right number of coins, once.
 - [ ] VoiceOver can move an item with its actions.
+
+## Phase 5 checks on the iPad
+
+- [ ] A PIN can be created, and it still works after closing the app and after
+      installing a newer build over this one. This confirms SecureStore works
+      in a SideStore-signed build.
+- [ ] Leaving the app while Parent Zone is open locks it.
+- [ ] The recovery code sets a new PIN.
+- [ ] "Save a backup" can save to the Files app and iCloud Drive.
+- [ ] After saving a backup, deleting the app, and installing it again, the
+      backup brings everything back. Check that the file is really in Files
+      before deleting the app.
+- [ ] The chime plays when time is up, and stays quiet when the iPad is muted.
+- [ ] The keyboard does not cover the new task or recovery code boxes.

@@ -15,6 +15,7 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
   const savedName = useAppStore((state) => state.profile?.puppyName ?? 'Coco');
   const renamePuppy = useAppStore((state) => state.renamePuppy);
   const lessMovement = useAppStore((state) => state.settings.reducedMotion);
+  const sound = useAppStore((state) => state.settings.soundEnabled);
   const updateSettings = useAppStore((state) => state.updateSettings);
   const [name, setName] = useState(savedName);
   const [failed, setFailed] = useState(false);
@@ -32,10 +33,10 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
     if (await save()) onClose();
   };
 
-  const openGallery = async () => {
+  const goTo = async (path: '/gallery' | '/parent') => {
     if (!(await save())) return;
     onClose();
-    router.push('/gallery');
+    router.push(path);
   };
 
   return (
@@ -66,9 +67,19 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
               trackColor={{ true: colors.success, false: colors.disabled }}
             />
           </View>
+          <View style={styles.row}>
+            <AppText variant="bodyLg">Sound</AppText>
+            <Switch
+              accessibilityLabel="Sound"
+              value={sound}
+              onValueChange={(soundEnabled) => void updateSettings({ soundEnabled })}
+              trackColor={{ true: colors.success, false: colors.disabled }}
+            />
+          </View>
           {failed && <AppText>That didn&apos;t save. Please try again.</AppText>}
+          <Button variant="secondary" label="Parent Zone" onPress={() => void goTo('/parent')} />
           {/* For the Phase 1 art review. Remove before release. */}
-          <Button variant="secondary" label="See every pose" onPress={() => void openGallery()} />
+          <Button variant="secondary" label="See every pose" onPress={() => void goTo('/gallery')} />
           <Button label="Done" onPress={() => void done()} />
         </View>
       </KeyboardAvoidingView>

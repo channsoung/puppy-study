@@ -15,25 +15,25 @@ test('a new install gets the latest schema and default values', async () => {
 
   expect(await version(db)).toBe(migrations.length);
   expect((await getProfile(db)).puppyName).toBe('Coco');
-  expect(await getSettings(db)).toEqual({ soundEnabled: false, reducedMotion: false });
+  expect(await getSettings(db)).toEqual({ soundEnabled: false, reducedMotion: false, notificationsEnabled: true });
 });
 
 test('opening the app again keeps saved data', async () => {
   const db = createTestDatabase();
   await migrate(db);
-  await saveSettings(db, { soundEnabled: true, reducedMotion: true });
+  await saveSettings(db, { soundEnabled: true, reducedMotion: true, notificationsEnabled: false });
   const before = await getProfile(db);
 
   await migrate(db);
 
-  expect(await getSettings(db)).toEqual({ soundEnabled: true, reducedMotion: true });
+  expect(await getSettings(db)).toEqual({ soundEnabled: true, reducedMotion: true, notificationsEnabled: false });
   expect(await getProfile(db)).toEqual(before);
 });
 
 test('an update runs only the new migration', async () => {
   const db = createTestDatabase();
   await migrate(db);
-  await saveSettings(db, { soundEnabled: true, reducedMotion: false });
+  await saveSettings(db, { soundEnabled: true, reducedMotion: false, notificationsEnabled: true });
 
   await migrate(db, [...migrations, 'CREATE TABLE added_later (id INTEGER PRIMARY KEY)']);
 
@@ -76,12 +76,12 @@ test('updating a Phase 1 install keeps the puppy and adds the timer', async () =
   const db = createTestDatabase();
   await migrate(db, migrations.slice(0, 1));
   await savePuppyName(db, 'Biscuit');
-  await saveSettings(db, { soundEnabled: true, reducedMotion: true });
+  await db.runAsync('UPDATE app_settings SET sound_enabled = 1, reduced_motion = 1', []);
 
   await migrate(db);
 
   expect((await getProfile(db)).puppyName).toBe('Biscuit');
-  expect(await getSettings(db)).toEqual({ soundEnabled: true, reducedMotion: true });
+  expect(await getSettings(db)).toEqual({ soundEnabled: true, reducedMotion: true, notificationsEnabled: true });
   expect(await getSubjects(db)).toHaveLength(5);
   expect(await getOpenSession(db)).toBeNull();
 });

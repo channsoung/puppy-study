@@ -10,19 +10,13 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
+import { loadSavedData } from '@/modules/loadSavedData';
 import { useFocusStore } from '@/modules/focus/store';
 import { useRoomStore } from '@/modules/room/store';
 import { useAppStore } from '@/modules/settings/store';
 import { colors, space } from '@/theme';
 
 void SplashScreen.preventAutoHideAsync();
-
-async function loadSavedData() {
-  // Settings come first, because the timer uses them for its notification.
-  await useAppStore.getState().load();
-  await useFocusStore.getState().load();
-  await useRoomStore.getState().load();
-}
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({

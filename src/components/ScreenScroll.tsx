@@ -15,7 +15,11 @@ export function ScreenScroll({ title, children }: PropsWithChildren<{ title: str
       <View style={[styles.title, sides]}>
         <AppText variant="h1">{title}</AppText>
       </View>
-      <ScrollView style={styles.root} contentContainerStyle={[styles.content, sides, { paddingBottom: content.bottom }]}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        style={styles.root}
+        contentContainerStyle={[styles.content, sides, { paddingBottom: content.bottom }]}
+      >
         {children}
       </ScrollView>
     </View>

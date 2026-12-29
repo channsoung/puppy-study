@@ -15,3 +15,6 @@ Coins, XP, levels, and badges are built. The shop and room are built too. Full r
   after the update.
 - **Shop:** six items cost 78 coins in total, about two weeks at 30 minutes a
   day. More items are needed soon after launch.
+
+Parents can change the daily limit, goal, coin limit, and coin rate in Parent
+Zone. Changes apply to sessions that end after the change.

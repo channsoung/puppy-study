@@ -16,6 +16,7 @@ import { fitsToday } from '@/modules/rewards/rules';
 import { useProgressStore } from '@/modules/rewards/store';
 import { useAppStore } from '@/modules/settings/store';
 
+import { playChime } from './chime';
 import { askToNotify, syncEndNotification } from './notifications';
 import { catchUp, finishSession, isActive, pauseSession, resumeSession, startSession, toLocalDate, type Session } from './session';
 
@@ -55,8 +56,10 @@ const getReward = async (db: Database, session: Session | null) =>
   session && !isActive(session) && session.creditedMinutes > 0 ? getSessionReward(db, session) : null;
 
 export const useFocusStore = create<FocusState>((set, get) => {
-  const notify = (session: Session | null) =>
-    syncEndNotification(session, useAppStore.getState().settings.soundEnabled);
+  const notify = (session: Session | null) => {
+    const { notificationsEnabled, soundEnabled } = useAppStore.getState().settings;
+    return syncEndNotification(notificationsEnabled ? session : null, soundEnabled);
+  };
 
   const attempt = (task: () => Promise<void>) =>
     inOrder(async () => {
@@ -83,6 +86,7 @@ export const useFocusStore = create<FocusState>((set, get) => {
       const reward = await getReward(db, session);
       if (reward) await useProgressStore.getState().refresh();
       set({ session, reward });
+      if (saved && next.status === 'completed' && useAppStore.getState().settings.soundEnabled) void playChime();
       await notify(session);
     });
 
@@ -94,7 +98,7 @@ export const useFocusStore = create<FocusState>((set, get) => {
 
     load: () =>
       inOrder(async () => {
-        set({ status: 'loading' });
+        if (get().status === 'error') set({ status: 'loading' });
         try {
           const db = await getDatabase();
           const subjects = await getSubjects(db);
@@ -117,7 +121,7 @@ export const useFocusStore = create<FocusState>((set, get) => {
       }),
 
     start: async (subjectId, minutes) => {
-      await askToNotify();
+      if (useAppStore.getState().settings.notificationsEnabled) await askToNotify();
       return attempt(async () => {
         const current = get().session;
         if (current && isActive(current)) return;

@@ -57,14 +57,33 @@ SQLite file: `puppy-study.db`. The schema version is stored in
 - Item names, prices, and drawings are in `src/modules/room/catalog.ts`. Never
   change or reuse an item's ID.
 
-Later phases add the other tables in section 12 of the
-[master brief](../puppy-study-claude-master-brief.md).
+## Version 5
+
+| Table | Change |
+| --- | --- |
+| `tasks` | `id`, `title`, `subject_id`, `completed_at`, `created_at` |
+| `app_settings` | Adds `notifications_enabled` |
+| `app_profile` | Adds `install_id`, a random ID made on each install |
+
+The Parent PIN is not in the database. Its salted hash is in SecureStore, next to
+the `install_id` it belongs to.
+
+## Backups
+
+A backup is a JSON file with every row of every table, plus the schema version.
+It leaves out a session in progress and the `install_id`.
+
+To restore, the app rebuilds the tables at the backup's version, adds the rows,
+then runs the newer migrations. This happens in one transaction, so a damaged
+file changes nothing. Backups from a newer schema are refused.
 
 ## Changing the schema
 
 1. Add a file in `src/database/migrations/`, and add it to the end of the list.
 2. Never edit a migration that has been installed on a device.
-3. Add a test that updates existing data.
-4. Update this page.
+3. Add any new table to `TABLES` in `src/modules/backup/backup.ts`. A test fails
+   if one is missing.
+4. Add a test that updates existing data.
+5. Update this page.
 
 Each migration runs in a transaction, so a failure leaves the old data intact.

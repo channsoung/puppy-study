@@ -6,6 +6,7 @@ import { syncEndNotification } from './notifications';
 import { useFocusStore } from './store';
 
 let mockDb: Database;
+jest.mock('./chime', () => ({ playChime: jest.fn() }));
 jest.mock('@/database/client', () => ({ getDatabase: async () => mockDb }));
 jest.mock('./notifications', () => ({
   askToNotify: jest.fn(async () => undefined),

@@ -2,6 +2,7 @@ import { useReducedMotion } from 'react-native-reanimated';
 import { create } from 'zustand';
 
 import { getDatabase } from '@/database/client';
+import { inOrder } from '@/database/queue';
 import { finishOnboarding, getProfile, savePuppyName, type Profile } from '@/database/repositories/profile';
 import { getSettings, saveSettings, type Settings } from '@/database/repositories/settings';
 
@@ -19,10 +20,10 @@ interface AppState {
 export const useAppStore = create<AppState>((set, get) => ({
   status: 'loading',
   profile: null,
-  settings: { soundEnabled: false, reducedMotion: false },
+  settings: { soundEnabled: false, reducedMotion: false, notificationsEnabled: true },
 
   load: async () => {
-    set({ status: 'loading' });
+    if (get().status === 'error') set({ status: 'loading' });
     try {
       const db = await getDatabase();
       const profile = await getProfile(db);
@@ -37,7 +38,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   renamePuppy: async (name) => {
     try {
       const db = await getDatabase();
-      await savePuppyName(db, name);
+      await inOrder(() => savePuppyName(db, name));
       set({ profile: await getProfile(db) });
       return true;
     } catch (error) {
@@ -49,7 +50,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   finishOnboarding: async () => {
     try {
       const db = await getDatabase();
-      await finishOnboarding(db);
+      await inOrder(() => finishOnboarding(db));
       set({ profile: await getProfile(db) });
       return true;
     } catch (error) {
@@ -63,7 +64,8 @@ export const useAppStore = create<AppState>((set, get) => ({
     const settings = { ...previous, ...change };
     set({ settings });
     try {
-      await saveSettings(await getDatabase(), settings);
+      const db = await getDatabase();
+      await inOrder(() => saveSettings(db, settings));
       return true;
     } catch (error) {
       console.error('Could not save settings', error);

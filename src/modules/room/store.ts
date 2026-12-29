@@ -20,14 +20,14 @@ interface RoomState {
   save: (placements: Placement[]) => Promise<boolean>;
 }
 
-export const useRoomStore = create<RoomState>((set) => ({
+export const useRoomStore = create<RoomState>((set, get) => ({
   status: 'loading',
   owned: [],
   placements: [],
 
   load: () =>
     inOrder(async () => {
-      set({ status: 'loading' });
+      if (get().status === 'error') set({ status: 'loading' });
       try {
         const db = await getDatabase();
         set({ status: 'ready', owned: await getOwnedItems(db), placements: fromSaved(await getLayout(db)) });

@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -22,7 +22,9 @@ export default function FocusSetupScreen() {
   const { portrait } = useLayout();
   const subjects = useFocusStore((state) => state.subjects);
   const start = useFocusStore((state) => state.start);
-  const [subjectId, setSubjectId] = useState(subjects[0]?.id);
+  /** Set when the child chose "Study this" on a task. */
+  const { subject: asked } = useLocalSearchParams<{ subject?: string }>();
+  const [subjectId, setSubjectId] = useState((subjects.find(({ id }) => id === asked) ?? subjects[0])?.id);
   const [choice, setChoice] = useState<number>(15);
   const [starting, setStarting] = useState(false);
   const [failed, setFailed] = useState(false);
