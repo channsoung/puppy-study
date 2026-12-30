@@ -12,6 +12,7 @@ on:
       - app.json
       - package-lock.json
       - assets/android/**
+      - scripts/*.sh
       - modules/**/android/**
 
 permissions:

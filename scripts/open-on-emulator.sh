@@ -6,7 +6,15 @@ apk=$1
 app=com.channsoung.puppystudy
 image='system-images;android-35;google_apis;x86_64'
 export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
-mkdir -p emulator
+# Without this, the tool that makes the phone and the emulator can look in different folders.
+export ANDROID_AVD_HOME="${RUNNER_TEMP:-/tmp}/avd"
+mkdir -p emulator "$ANDROID_AVD_HOME"
+
+not_started() {
+  echo "::error::The emulator did not start, so the app was not tested. $1"
+  grep -vE '^\s*$' emulator/emulator.log | tail -8 | cut -c1-300 | sed 's/^/::error::/' || true
+  exit 1
+}
 
 # Lets the emulator use the machine's own processor, which is much faster.
 echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules > /dev/null
@@ -16,8 +24,20 @@ sudo udevadm trigger --name-match=kvm
 (yes || true) | sdkmanager --licenses > /dev/null
 sdkmanager --install emulator platform-tools "$image" > /dev/null
 echo no | avdmanager create avd --force --name phone --device pixel_6 --package "$image"
-emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emulator/emulator.log 2>&1 &
-timeout 300 adb wait-for-device shell 'until [ "$(getprop sys.boot_completed)" = 1 ]; do sleep 2; done'
+# The build leaves little free space.
+sed -i '/^disk.dataPartition.size/d' "$ANDROID_AVD_HOME/phone.avd/config.ini"
+echo 'disk.dataPartition.size=3G' >> "$ANDROID_AVD_HOME/phone.avd/config.ini"
+df -h "$ANDROID_AVD_HOME" | tail -1
+emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 > emulator/emulator.log 2>&1 &
+emulator_pid=$!
+started=''
+for _ in $(seq 1 100); do
+  sleep 4
+  kill -0 "$emulator_pid" 2> /dev/null || not_started 'It stopped by itself.'
+  started=$(timeout 10 adb shell getprop sys.boot_completed 2> /dev/null | tr -d '\r' || true)
+  if [ "$started" = 1 ]; then break; fi
+done
+[ "$started" = 1 ] || not_started 'It took too long.'
 
 adb install "$apk"
 adb shell pm grant "$app" android.permission.POST_NOTIFICATIONS
