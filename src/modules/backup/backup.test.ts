@@ -4,6 +4,7 @@ import { getInstallId, getProfile, savePuppyName } from '@/database/repositories
 import { getCoinBalance, getStudyRules, getTotalXp, settleSessions } from '@/database/repositories/rewards';
 import { buyItem, getLayout, getOwnedItems, saveLayout } from '@/database/repositories/room';
 import { saveSettings, saveStudyRules, getSettings } from '@/database/repositories/settings';
+import { ANY_TIME } from '@/modules/activities/when';
 import { addTask, getTasks, setTaskDone } from '@/database/repositories/tasks';
 import { createTestDatabase } from '@/database/testDatabase';
 import type { Database } from '@/database/types';
@@ -38,7 +39,7 @@ async function usedInstall() {
   await addSession(db, '2027-01-31', 25);
   await buyItem(db, { id: 'plant', price: 8 }, NOW, '2027-01-31');
   await saveLayout(db, 'garden', [{ itemId: 'plant', x: 0.25, y: 0.5, flipped: true }]);
-  await addTask(db, "Learn 'tricky' words", 'reading', NOW);
+  await addTask(db, { title: "Learn 'tricky' words", subjectId: 'reading', ...ANY_TIME }, NOW);
   await setTaskDone(db, 1, true, NOW);
   return db;
 }
@@ -78,7 +79,7 @@ test('a new install gets everything back', async () => {
   const layout = await getLayout(db);
   expect(layout).toHaveLength(4);
   expect(layout).toContainEqual({ room: 'garden', itemId: 'plant', x: 0.25, y: 0.5, flipped: true });
-  expect((await getTasks(db))[0]).toMatchObject({ title: "Learn 'tricky' words", done: true });
+  expect((await getTasks(db))[0]).toMatchObject({ title: "Learn 'tricky' words", doneAt: expect.any(String) });
   // The PIN stays the one chosen on this iPad.
   expect(await getInstallId(db)).toBe(installId);
 });
@@ -98,7 +99,7 @@ test('restoring replaces what was there', async () => {
   const db = await usedInstall();
   const backup = viaFile(await createBackup(db, NOW));
   await addSession(db, '2027-02-01', 30);
-  await addTask(db, 'Extra', 'math', NOW);
+  await addTask(db, { title: 'Extra', subjectId: 'math', ...ANY_TIME }, NOW);
   await restoreBackup(db, backup, NOW);
   expect(await dump(db)).toEqual(backup.tables);
 });

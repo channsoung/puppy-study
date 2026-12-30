@@ -2,7 +2,17 @@ import { create } from 'zustand';
 
 import { getDatabase } from '@/database/client';
 import { inOrder } from '@/database/queue';
-import { addTask, clearTask, getTasks, MAX_TASK_LENGTH, setTaskDone, type Task } from '@/database/repositories/tasks';
+import {
+  addTask,
+  editTask,
+  getTasks,
+  MAX_TASK_LENGTH,
+  placeTask,
+  removeTask,
+  setTaskDone,
+  type Task,
+  type TaskDraft,
+} from '@/database/repositories/tasks';
 import type { Database } from '@/database/types';
 
 interface TaskState {
@@ -10,9 +20,11 @@ interface TaskState {
   tasks: Task[];
   load: () => Promise<void>;
   /** These return false when the change could not be saved. */
-  add: (title: string, subjectId: string) => Promise<boolean>;
+  add: (draft: TaskDraft) => Promise<boolean>;
+  edit: (id: number, draft: TaskDraft) => Promise<boolean>;
+  place: (id: number, position: number) => Promise<boolean>;
   setDone: (id: number, done: boolean) => Promise<boolean>;
-  clear: (id: number) => Promise<boolean>;
+  remove: (id: number) => Promise<boolean>;
 }
 
 /** Null when there is nothing to add. */
@@ -41,11 +53,16 @@ export const useTaskStore = create<TaskState>((set) => {
       const loaded = await change(async () => undefined);
       set({ status: loaded ? 'ready' : 'error' });
     },
-    add: async (title, subjectId) => {
-      const clean = cleanTaskTitle(title);
-      return clean !== null && change((db) => addTask(db, clean, subjectId, Date.now()));
+    add: async (draft) => {
+      const title = cleanTaskTitle(draft.title);
+      return title !== null && change((db) => addTask(db, { ...draft, title }, Date.now()));
     },
+    edit: async (id, draft) => {
+      const title = cleanTaskTitle(draft.title);
+      return title !== null && change((db) => editTask(db, id, { ...draft, title }, Date.now()));
+    },
+    place: (id, position) => change((db) => placeTask(db, id, position, Date.now())),
     setDone: (id, done) => change((db) => setTaskDone(db, id, done, Date.now())),
-    clear: (id) => change((db) => clearTask(db, id, Date.now())),
+    remove: (id) => change((db) => removeTask(db, id, Date.now())),
   };
 });

@@ -53,6 +53,9 @@ The Parent PIN and the family code are never sent.
 - **Tasks:** the words and place have one time, and the tick has another. The newest of
   each wins, so a parent's edit never undoes a tick. A removed task leaves a marker
   for 60 days, so it does not come back.
+- **Days and repeats** are part of the words. Versions before 1.6 don't know them. If
+  such a version ticks a task, the day is kept. If it edits the task, the day is lost.
+  So every device in a family should have the same version.
 - **Backups:** one a day, for the 14 newest days with changes. Restoring always asks first.
 - **Several children** work already: each has their own backups and list.
 - **Deleting:** "Delete online data" removes everything online. Other devices then stop

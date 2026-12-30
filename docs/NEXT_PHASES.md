@@ -27,7 +27,7 @@ each phase before it starts, and the order can change.
 | 9 | 15 more items, and items that react | Built |
 | 10 | A garden, and study trophies | Built |
 | 11 | Cloud backup and sync | Steps 1 and 2 built |
-| 12 | Better timer, to-do list, and calendar | Being discussed |
+| 12 | Better timer, to-do list, and calendar | Step 1 built |
 | 13 | Flashcards | Being discussed |
 | 14 | Android phones and tablets | Built, before Phase 12. Device checks waiting |
 
@@ -92,11 +92,20 @@ Before building:
 
 ## Phase 12: Better timer, to-do list, and calendar
 
-- Break timer after a session. It earns no coins and has no penalty.
-- "Study again" on the result screen, with the same subject and length.
+Step 1, built in version 1.6.0:
+
+- Break timer after a session: five minutes, with a message at the end. It earns
+  no coins and has no penalty. Closing the app ends the break.
+- "Study again" on the result and break screens, with the same subject and
+  length. It is offered only when the time still fits in the day.
+- To-do list: edit, remove, reorder, choose a day, or repeat on weekdays. A
+  parent can do the same online. A day that has passed is not mentioned, and a
+  repeating task that was missed leaves nothing behind.
+- Month calendar of study time in Progress. Days without study are plain.
+
+Step 2, not built yet:
+
 - Optional stopwatch that stops at the daily limit.
-- To-do list: edit, reorder, optional day, and tasks that repeat.
-- Month calendar of study time.
 - In Parent Zone: correct or add study time.
 - Soft study sounds, such as rain.
 

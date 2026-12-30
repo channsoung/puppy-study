@@ -47,6 +47,10 @@ export const useProgressStore = create<ProgressState>((set, get) => ({
   },
 }));
 
+/** The child's calendar day. Changes at midnight, because useFreshDay watches for it. */
+export const selectToday = (state: ProgressSummary) =>
+  state.days[state.days.length - 1]?.date ?? toLocalDate(Date.now());
+
 export const selectMinutesToday = (state: ProgressSummary) => state.days[state.days.length - 1]?.minutes ?? 0;
 
 /** Starts a new day on screen, both at midnight and when the app is opened again. */

@@ -1,28 +1,19 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
-import { Button } from '@/components/Button';
-import { NameField } from '@/components/NameField';
+import { SmallButton } from '@/components/SmallButton';
 import { useCompact } from '@/components/useLayout';
-import { MAX_TASK_LENGTH } from '@/database/repositories/tasks';
-import { cleanTaskTitle } from '@/modules/activities/store';
-import { SubjectIcon, subjectColor } from '@/modules/focus/subjects';
+import { TaskForm } from '@/modules/activities/components/TaskForm';
+import { describeWhen, getMovedPosition, isDone, sortTasks } from '@/modules/activities/when';
 import { useFocusStore } from '@/modules/focus/store';
-import { colors, fonts, radius, space } from '@/theme';
+import { selectToday, useProgressStore } from '@/modules/rewards/store';
+import { colors, radius, space } from '@/theme';
 
-import {
-  addRemoteTasks,
-  editTask,
-  getChildName,
-  getChildren,
-  getMovedPosition,
-  getRemoteTasks,
-  type ChildCard,
-} from '../family';
+import { addRemoteTasks, editTask, getChildName, getChildren, getRemoteTasks, type ChildCard } from '../family';
 import { explain } from '../problems';
 import { api, useSyncStore } from '../store';
-import { makeTask, inListOrder, type SyncTask } from '../tasks';
+import { makeTask, type SyncTask } from '../tasks';
 
 interface List extends ChildCard {
   tasks: SyncTask[];
@@ -123,12 +114,20 @@ function ChildList({
 }) {
   const compact = useCompact();
   const [editing, setEditing] = useState<string | null>(null);
-  const tasks = inListOrder(list.tasks);
-  const open = tasks.filter(({ doneAt }) => doneAt === null);
+  const today = useProgressStore(selectToday);
+  const {
+    open,
+    done: finished,
+    later,
+  } = sortTasks(
+    list.tasks.filter(({ removed }) => !removed),
+    today,
+  );
+  const tasks = [...open, ...later, ...finished];
   const edit = (id: string, values: Parameters<typeof editTask>[4]) =>
     change(() => editTask(api, code, list.id, id, values, Date.now()));
   const move = (id: string, by: 1 | -1) => {
-    const position = getMovedPosition(list.tasks, id, by);
+    const position = getMovedPosition(open, id, by);
     if (position !== null) void edit(id, { position });
   };
 
@@ -137,26 +136,26 @@ function ChildList({
       <AppText variant="h2">{getChildName(list)}</AppText>
       <TaskForm
         key={`new-${list.id}`}
-        button="Add"
+        placeholder="Add something to do"
+        today={today}
         busy={busy}
-        onSave={(title, subjectId) =>
-          change(() => addRemoteTasks(api, code, list.id, [makeTask(title, subjectId, list.tasks, Date.now())]))
-        }
+        onSave={(draft) => change(() => addRemoteTasks(api, code, list.id, [makeTask(draft, list.tasks, Date.now())]))}
       />
       {tasks.length === 0 && <AppText>Nothing on the list.</AppText>}
       {tasks.map((task) => {
-        const done = task.doneAt !== null;
+        const done = isDone(task, today);
         const at = open.indexOf(task);
         if (editing === task.id) {
           return (
             <View key={task.id} style={styles.task}>
               <TaskForm
-                button="Save"
+                placeholder="Add something to do"
+                today={today}
                 busy={busy}
                 start={task}
                 onCancel={() => setEditing(null)}
-                onSave={async (title, subjectId) => {
-                  const saved = await edit(task.id, { title, subjectId });
+                onSave={async (draft) => {
+                  const saved = await edit(task.id, draft);
                   if (saved) setEditing(null);
                   return saved;
                 }}
@@ -170,22 +169,29 @@ function ChildList({
               <AppText variant="bodyLg" style={done && styles.done}>
                 {task.title}
               </AppText>
-              <SubjectName id={task.subjectId} done={done} />
+              <Details task={task} done={done} today={today} />
             </View>
             <View style={styles.actions}>
-              {!done && (
+              {at >= 0 && (
                 <>
-                  <Small label="Up" about={task.title} disabled={busy || at === 0} onPress={() => move(task.id, -1)} />
-                  <Small
+                  <SmallButton
+                    label="Up"
+                    about={task.title}
+                    disabled={busy || at === 0}
+                    onPress={() => move(task.id, -1)}
+                  />
+                  <SmallButton
                     label="Down"
                     about={task.title}
                     disabled={busy || at === open.length - 1}
                     onPress={() => move(task.id, 1)}
                   />
-                  <Small label="Edit" about={task.title} disabled={busy} onPress={() => setEditing(task.id)} />
                 </>
               )}
-              <Small
+              {(!done || task.repeatDays > 0) && (
+                <SmallButton label="Edit" about={task.title} disabled={busy} onPress={() => setEditing(task.id)} />
+              )}
+              <SmallButton
                 label="Remove"
                 about={task.title}
                 disabled={busy}
@@ -199,112 +205,23 @@ function ChildList({
   );
 }
 
-function SubjectName({ id, done }: { id: string; done: boolean }) {
-  const name = useFocusStore((state) => state.subjects.find((subject) => subject.id === id)?.name ?? 'Other');
+function Details({ task, done, today }: { task: SyncTask; done: boolean; today: string }) {
+  const subject = useFocusStore(
+    (state) => state.subjects.find((subject) => subject.id === task.subjectId)?.name ?? 'Other',
+  );
+  const when = describeWhen(task, today);
   return (
     <AppText tone="secondary">
-      {name}
-      {done && ' · Done'}
+      {subject}
+      {when !== null &&
+        `, ${when.toLowerCase().startsWith('every') || when === 'School days' ? when.toLowerCase() : when}`}
+      {done && (task.repeatDays > 0 ? '. Done today' : '. Done')}
     </AppText>
-  );
-}
-
-function TaskForm({
-  start,
-  button,
-  busy,
-  onSave,
-  onCancel,
-}: {
-  start?: SyncTask;
-  button: string;
-  busy: boolean;
-  onSave: (title: string, subjectId: string) => Promise<boolean>;
-  onCancel?: () => void;
-}) {
-  const subjects = useFocusStore((state) => state.subjects);
-  const [title, setTitle] = useState(start?.title ?? '');
-  const [subjectId, setSubjectId] = useState(start?.subjectId ?? subjects[0]?.id ?? 'other');
-  const compact = useCompact();
-  const clean = cleanTaskTitle(title);
-
-  const save = async () => {
-    if (clean === null || busy) return;
-    if ((await onSave(clean, subjectId)) && !start) setTitle('');
-  };
-
-  return (
-    <View style={styles.form}>
-      <NameField
-        accessibilityLabel={start ? 'Change task' : 'New task'}
-        autoCapitalize="sentences"
-        placeholder="Add something to do"
-        placeholderTextColor={colors.textSecondary}
-        value={title}
-        onChangeText={setTitle}
-        onSubmitEditing={() => void save()}
-        maxLength={MAX_TASK_LENGTH}
-      />
-      <View accessibilityRole="radiogroup" style={styles.subjects}>
-        {subjects.map(({ id, name, icon, color }) => (
-          <Pressable
-            key={id}
-            accessibilityRole="radio"
-            accessibilityLabel={name}
-            accessibilityState={{ checked: id === subjectId }}
-            onPress={() => setSubjectId(id)}
-            style={[
-              styles.subject,
-              compact && styles.subjectCompact,
-              {
-                backgroundColor: subjectColor(color),
-                borderColor: id === subjectId ? colors.textPrimary : 'transparent',
-              },
-            ]}
-          >
-            <SubjectIcon icon={icon} size={compact ? 16 : 20} />
-            <AppText style={styles.strong}>{name}</AppText>
-          </Pressable>
-        ))}
-      </View>
-      <View style={styles.actions}>
-        <Button label={button} disabled={busy || clean === null} onPress={() => void save()} />
-        {onCancel && <Button variant="secondary" label="Cancel" onPress={onCancel} />}
-      </View>
-    </View>
-  );
-}
-
-function Small({
-  label,
-  about,
-  disabled,
-  onPress,
-}: {
-  label: string;
-  about: string;
-  disabled: boolean;
-  onPress: () => void;
-}) {
-  const compact = useCompact();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${label}: ${about}`}
-      accessibilityState={{ disabled }}
-      disabled={disabled}
-      hitSlop={compact ? 4 : 0}
-      onPress={onPress}
-      style={[styles.small, compact && styles.smallCompact, disabled && styles.off]}
-    >
-      <AppText style={styles.strong}>{label}</AppText>
-    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   section: { gap: space[4] },
-  strong: { fontFamily: fonts.bodyStrong },
   card: {
     padding: space[5],
     gap: space[4],
@@ -314,31 +231,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfaceElevated,
   },
   cardCompact: { padding: space[4], gap: space[3], borderRadius: radius.lg },
-  subjectCompact: { height: 40, paddingHorizontal: space[2], borderWidth: 2 },
-  smallCompact: { height: 36, paddingHorizontal: space[3] },
-  form: { gap: space[3] },
-  subjects: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },
-  subject: {
-    height: 44,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space[1],
-    paddingHorizontal: space[3],
-    borderRadius: radius.full,
-    borderWidth: 2.5,
-  },
   task: { paddingTop: space[4], gap: space[2], borderTopWidth: 1.5, borderColor: colors.borderSubtle },
   words: { gap: space[1] },
   done: { textDecorationLine: 'line-through' },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },
-  small: {
-    height: 44,
-    justifyContent: 'center',
-    paddingHorizontal: space[4],
-    borderRadius: radius.full,
-    borderWidth: 1.5,
-    borderColor: colors.borderSubtle,
-    backgroundColor: colors.surface,
-  },
-  off: { opacity: 0.4 },
 });

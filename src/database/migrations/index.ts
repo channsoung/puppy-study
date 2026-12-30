@@ -6,6 +6,7 @@ import { parentZone } from './005-parent-zone';
 import { personalization } from './006-personalization';
 import { rooms } from './007-rooms';
 import { taskSync } from './008-task-sync';
+import { taskDays } from './009-task-days';
 
 /**
  * Ordered list of schema changes. The position in this list is the schema version.
@@ -20,4 +21,5 @@ export const migrations: readonly string[] = [
   personalization,
   rooms,
   taskSync,
+  taskDays,
 ];

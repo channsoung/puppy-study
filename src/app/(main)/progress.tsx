@@ -7,6 +7,7 @@ import { PuppyAvatar } from '@/modules/companion/components/PuppyAvatar';
 import { subjectColor } from '@/modules/focus/subjects';
 import { ACHIEVEMENTS } from '@/modules/rewards/achievements';
 import { BadgeIcon, PawIcon } from '@/modules/rewards/components/icons';
+import { MonthCalendar } from '@/modules/rewards/components/MonthCalendar';
 import { selectMinutesToday, useProgressStore } from '@/modules/rewards/store';
 import { colors, fonts, radius, space } from '@/theme';
 
@@ -123,6 +124,8 @@ export default function ProgressScreen() {
           </View>
         </View>
       </View>
+
+      <MonthCalendar />
 
       <View style={styles.section}>
         <AppText variant="h2">Badges</AppText>

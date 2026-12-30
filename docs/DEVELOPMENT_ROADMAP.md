@@ -18,6 +18,7 @@ owner's approval before the next begins.
 | 9 | 15 more items, and items that react | Built. Device checks waiting |
 | 10 | A garden, and study trophies | Built. Device checks waiting |
 | 11 | Cloud backup and sync | Steps 1 and 2 built. Device checks waiting |
+| 12 | Better timer, to-do list, and calendar | Step 1 built. Device checks waiting |
 | 14 | Android phones and tablets | Built. First build and device checks waiting |
 
 ## Phase 0 checks on the iPad
@@ -167,6 +168,16 @@ one more of the free account's 10 App IDs a week.
 - [ ] Sounds are silent when the device is on silent or vibrate.
 - [ ] Online family works between an Android device and an iPhone or iPad.
 
+## Phase 12 checks on a device
+
+- [ ] Take a break with the screen off. The message arrives after five minutes.
+- [ ] Ending the break early means no message arrives.
+- [ ] "Study again" starts a new countdown, also on the lock screen.
+- [ ] A task that repeats every day is open again the next morning.
+- [ ] A day or repeat chosen by a parent online reaches the child's list, and
+      the other way round.
+- [ ] Updating from 1.5.0 keeps the tasks and their order.
+
 ## Next
 
-Phase 11 step 3, and Phases 12 and 13, are planned in [next phases](NEXT_PHASES.md).
+Phase 11 step 3, Phase 12 step 2, and Phase 13 are planned in [next phases](NEXT_PHASES.md).

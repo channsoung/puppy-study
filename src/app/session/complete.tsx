@@ -7,7 +7,9 @@ import { Button } from '@/components/Button';
 import { useBack } from '@/components/useBack';
 import { useLayout } from '@/components/useLayout';
 import { PuppyAvatar } from '@/modules/companion/components/PuppyAvatar';
+import { BREAK_MINUTES, useBreakStore } from '@/modules/focus/breakStore';
 import { useFocusStore } from '@/modules/focus/store';
+import { useStudyAgain } from '@/modules/focus/useStudyAgain';
 import { ACHIEVEMENTS } from '@/modules/rewards/achievements';
 import { BadgeIcon, CoinIcon } from '@/modules/rewards/components/icons';
 import { LevelBar } from '@/modules/rewards/components/LevelBar';
@@ -28,18 +30,40 @@ export default function SessionCompleteScreen() {
   const [reward] = useState(useFocusStore((state) => state.reward));
   const totalXp = useProgressStore((state) => state.totalXp);
   const [failed, setFailed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const startBreak = useBreakStore((state) => state.start);
+  const length = (result?.targetSeconds ?? 0) / 60;
+  const again = useStudyAgain(result?.subjectId ?? '', length);
 
-  const done = async () => {
-    if (await closeResult()) router.replace('/home');
-    else setFailed(true);
+  /** Stops a second tap while the first one is still saving. */
+  const leave = async (action: () => Promise<boolean>) => {
+    if (busy) return;
+    setBusy(true);
+    if (await action()) return;
+    setFailed(true);
+    setBusy(false);
   };
-  useBack(() => void done());
+  const goHome = () =>
+    leave(async () => {
+      if (!(await closeResult())) return false;
+      router.replace('/home');
+      return true;
+    });
+  useBack(() => void goHome());
 
   if (result?.status !== 'completed' && result?.status !== 'finished_early') return <Redirect href="/home" />;
 
   const subject = subjects.find(({ id }) => id === result.subjectId);
   const what = subject && subject.id !== 'other' ? ` ${subject.name.toLowerCase()}` : '';
   const minutes = `${result.creditedMinutes} ${result.creditedMinutes === 1 ? 'minute' : 'minutes'}`;
+
+  const takeBreak = () =>
+    leave(async () => {
+      if (!(await closeResult())) return false;
+      startBreak();
+      router.replace({ pathname: '/session/break', params: { subject: result.subjectId, minutes: length } });
+      return true;
+    });
 
   const coins = reward?.coins ?? 0;
   const badges = ACHIEVEMENTS.filter(({ id }) => reward?.badgeIds.includes(id));
@@ -87,8 +111,16 @@ export default function SessionCompleteScreen() {
           </View>
         ))}
       </View>
-      <View style={!compact && styles.action}>
-        <Button label="Continue" onPress={() => void done()} />
+      <View style={[styles.actions, compact && styles.actionsCompact]}>
+        {again ? (
+          <>
+            <Button label={`Take a ${BREAK_MINUTES} minute break`} disabled={busy} onPress={() => void takeBreak()} />
+            <Button variant="secondary" label="Study again" disabled={busy} onPress={() => void leave(again)} />
+            <Button variant="secondary" label="Back to the room" disabled={busy} onPress={() => void goHome()} />
+          </>
+        ) : (
+          <Button label="Back to the room" disabled={busy} onPress={() => void goHome()} />
+        )}
       </View>
     </ScrollView>
   );
@@ -114,5 +146,6 @@ const styles = StyleSheet.create({
   coinTextCompact: { fontSize: 24, lineHeight: 30 },
   rewardCompact: { width: 340, padding: space[4], borderRadius: radius.lg },
   badge: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space[3] },
-  action: { minWidth: 240 },
+  actions: { width: 440, maxWidth: '100%', gap: space[3] },
+  actionsCompact: { width: 340, gap: space[2] },
 });

@@ -1,8 +1,9 @@
 import { migrate } from '@/database/migrate';
 import { saveNickname } from '@/database/repositories/profile';
-import { addTask, clearTask, getTasks, setTaskDone } from '@/database/repositories/tasks';
+import { addTask, removeTask, getTasks, setTaskDone } from '@/database/repositories/tasks';
 import { createTestDatabase } from '@/database/testDatabase';
 import type { Database } from '@/database/types';
+import { ANY_TIME, getMovedPosition } from '@/modules/activities/when';
 import { restoreBackup } from '@/modules/backup/backup';
 
 import {
@@ -23,10 +24,9 @@ import {
   editTask,
   getChildName,
   getChildren,
-  getMovedPosition,
   getRemoteTasks,
 } from './family';
-import { inListOrder, KEEP_REMOVED_MS, mergeTask, type SyncTask } from './tasks';
+import { KEEP_REMOVED_MS, mergeTask, readTask, type SyncTask } from './tasks';
 
 type MockOptions = { additionalData: Uint8Array };
 jest.mock('expo-crypto', () => {
@@ -114,7 +114,7 @@ describe('family code', () => {
 
 test('nothing readable about the child is stored online', async () => {
   await saveNickname(db, 'Starlight');
-  await addTask(db, 'Secret spelling list', 'reading', T0);
+  await addTask(db, { title: 'Secret spelling list', subjectId: 'reading', ...ANY_TIME }, T0);
   await syncChild(online.api, code, db, null);
   await sync(T0);
   await syncBackup(online.api, code, db, null, T0);
@@ -126,7 +126,7 @@ test('nothing readable about the child is stored online', async () => {
 
 describe('shared list', () => {
   test('changes from both sides meet', async () => {
-    await addTask(db, 'Read a page', 'reading', T0);
+    await addTask(db, { title: 'Read a page', subjectId: 'reading', ...ANY_TIME }, T0);
     await sync(T0);
 
     // A parent adds one at the top, and changes the words of the other.
@@ -139,8 +139,8 @@ describe('shared list', () => {
     await setTaskDone(db, (await getTasks(db))[0]!.id, true, T0 + 500);
     expect(await sync(T0 + 2000)).toBe(true);
     expect(await getTasks(db)).toMatchObject([
-      { title: 'Times tables', done: false },
-      { title: 'Read two pages', done: true },
+      { title: 'Times tables', doneAt: null },
+      { title: 'Read two pages', doneAt: expect.any(String) },
     ]);
     expect((await find('Read two pages')).doneAt).not.toBeNull();
     // Nothing is left to do.
@@ -150,7 +150,7 @@ describe('shared list', () => {
   });
 
   test('a parent removing a task takes it off the list for good', async () => {
-    await addTask(db, 'Old homework', 'math', T0);
+    await addTask(db, { title: 'Old homework', subjectId: 'math', ...ANY_TIME }, T0);
     await sync(T0);
     await editTask(online.api, code, childId, (await find('Old homework')).id, { removed: true }, T0 + 1000);
     await sync(T0 + 2000);
@@ -167,27 +167,27 @@ describe('shared list', () => {
   });
 
   test('a task the child clears is gone for the parent too', async () => {
-    await addTask(db, 'Done thing', 'math', T0);
+    await addTask(db, { title: 'Done thing', subjectId: 'math', ...ANY_TIME }, T0);
     const { id } = (await getTasks(db))[0]!;
     await setTaskDone(db, id, true, T0);
-    await clearTask(db, id, T0 + 1);
+    await removeTask(db, id, T0 + 1);
     await sync(T0 + 2);
-    expect(inListOrder(await remote())).toEqual([]);
+    expect((await remote()).filter(({ removed }) => !removed)).toEqual([]);
   });
 
   test('a change in the middle of a sync is not lost', async () => {
-    await addTask(db, 'Draw', 'other', T0);
+    await addTask(db, { title: 'Draw', subjectId: 'other', ...ANY_TIME }, T0);
     await sync(T0);
     const { id } = await find('Draw');
     await setTaskDone(db, (await getTasks(db))[0]!.id, true, T0 + 1000);
     online.beforeNextChange(() => editTask(online.api, code, childId, id, { title: 'Draw a fox' }, T0 + 1500));
     await sync(T0 + 2000);
-    expect(await getTasks(db)).toMatchObject([{ title: 'Draw a fox', done: true }]);
+    expect(await getTasks(db)).toMatchObject([{ title: 'Draw a fox', doneAt: expect.any(String) }]);
     expect(await find('Draw a fox')).toMatchObject({ doneAt: expect.any(String) });
   });
 
   test('restoring another child during a sync does not mix the lists', async () => {
-    await addTask(db, 'Mine', 'math', T0);
+    await addTask(db, { title: 'Mine', subjectId: 'math', ...ANY_TIME }, T0);
     await sync(T0);
     const read = online.api.read;
     online.api.read = async (table, query) => {
@@ -202,7 +202,7 @@ describe('shared list', () => {
   });
 
   test('a device with a slow clock can still change something', async () => {
-    await addTask(db, 'Read', 'reading', T0);
+    await addTask(db, { title: 'Read', subjectId: 'reading', ...ANY_TIME }, T0);
     await sync(T0);
     const { id } = await find('Read');
     await editTask(online.api, code, childId, id, { title: 'Read more' }, T0 - DAY);
@@ -220,16 +220,53 @@ describe('shared list', () => {
       editedAt: 5,
       doneAt: null,
       doneEditedAt: 5,
+      ...ANY_TIME,
     };
     const b = { ...a, title: 'B', doneAt: 'x' };
     expect(mergeTask(a, b)).toEqual(mergeTask(b, a));
   });
 
+  test('the day and the weekdays reach the other side', async () => {
+    await addTask(db, { title: 'Read', subjectId: 'reading', dueOn: '2027-01-12', repeatDays: 0 }, T0);
+    await sync(T0);
+    const { id, dueOn } = await find('Read');
+    expect(dueOn).toBe('2027-01-12');
+    await editTask(online.api, code, childId, id, { dueOn: null, repeatDays: 62 }, T0 + 1000);
+    await sync(T0 + 2000);
+    expect(await getTasks(db)).toMatchObject([{ dueOn: null, repeatDays: 62 }]);
+  });
+
+  test('an older app that does not know days cannot remove them by ticking a task', () => {
+    const mine: SyncTask = {
+      id: '1',
+      title: 'Read',
+      subjectId: 'reading',
+      position: 0,
+      removed: false,
+      editedAt: 5,
+      doneAt: null,
+      doneEditedAt: 5,
+      dueOn: null,
+      repeatDays: 127,
+    };
+    const old = { ...mine, ...ANY_TIME, doneAt: '2027-01-10T10:00:00.000Z', doneEditedAt: 9 };
+    const merged = { ...mine, doneAt: old.doneAt, doneEditedAt: 9 };
+    expect(mergeTask(mine, old)).toEqual(merged);
+    expect(mergeTask(old, mine)).toEqual(merged);
+    expect(readTask(old.id, { ...old, dueOn: undefined, repeatDays: undefined })).toMatchObject(ANY_TIME);
+    expect(readTask(old.id, { ...old, dueOn: 'soon' })).toBeNull();
+    expect(readTask(old.id, { ...old, repeatDays: 128 })).toBeNull();
+  });
+
   test('moving a task puts it between its new neighbors', async () => {
-    for (const title of ['C', 'B', 'A']) await addTask(db, title, 'math', T0);
+    for (const title of ['C', 'B', 'A']) await addTask(db, { title: title, subjectId: 'math', ...ANY_TIME }, T0);
     await sync(T0);
     const move = async (title: string, by: 1 | -1) => {
-      const position = getMovedPosition(await remote(), (await find(title)).id, by);
+      const position = getMovedPosition(
+        (await remote()).sort((a, b) => a.position - b.position),
+        (await find(title)).id,
+        by,
+      );
       if (position === null) return false;
       await editTask(online.api, code, childId, (await find(title)).id, { position }, T0 + 1000);
       await sync(T0 + 2000);
@@ -249,7 +286,7 @@ describe('online backup', () => {
   test('is sent only when something changed, once a day, and old days are dropped', async () => {
     let sent: string | null = null;
     for (let day = 0; day < KEEP_BACKUPS + 3; day += 1) {
-      await addTask(db, `Day ${day}`, 'math', T0 + day * DAY);
+      await addTask(db, { title: `Day ${day}`, subjectId: 'math', ...ANY_TIME }, T0 + day * DAY);
       sent = await syncBackup(online.api, code, db, sent, T0 + day * DAY);
       sent = await syncBackup(online.api, code, db, sent, T0 + day * DAY + 1000);
     }
@@ -263,7 +300,7 @@ describe('online backup', () => {
   });
 
   test('a new device continues as the same child', async () => {
-    await addTask(db, 'Read', 'reading', T0);
+    await addTask(db, { title: 'Read', subjectId: 'reading', ...ANY_TIME }, T0);
     await sync(T0);
     await syncBackup(online.api, code, db, null, T0);
 

@@ -61,7 +61,7 @@ const USE: ((db: Database) => Promise<unknown>)[] = [
     ),
 ];
 
-test.each([1, 2, 3, 4, 5, 6, 7])('updating straight from version %i keeps everything', async (version) => {
+test.each([1, 2, 3, 4, 5, 6, 7, 8])('updating straight from version %i keeps everything', async (version) => {
   const db = createTestDatabase();
   for (let step = 1; step <= version; step += 1) {
     await migrate(db, migrations.slice(0, step));
@@ -83,8 +83,9 @@ test.each([1, 2, 3, 4, 5, 6, 7])('updating straight from version %i keeps everyt
   expect(owned.length - trophies.length).toBe(version >= 4 ? 4 : 3);
   expect((await getLayout(db)).every(({ room }) => room === 'bedroom')).toBe(true);
   if (version >= 4) expect((await getLayout(db)).some(({ x, flipped }) => x === 0.25 && flipped)).toBe(true);
-  // The order from before lists had an order: newest first, then finished ones.
-  expect((await getTasks(db)).map(({ title }) => title)).toEqual(version >= 5 ? ['Second', 'First', 'Done'] : []);
+  // The order from before lists had an order: newest first.
+  expect((await getTasks(db)).map(({ title }) => title)).toEqual(version >= 5 ? ['Done', 'Second', 'First'] : []);
+  expect((await getTasks(db)).every(({ dueOn, repeatDays }) => dueOn === null && repeatDays === 0)).toBe(true);
   expect(await db.getAllAsync('PRAGMA foreign_key_check', [])).toEqual([]);
 });
 

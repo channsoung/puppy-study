@@ -94,6 +94,15 @@ the `install_id` it belongs to.
   transaction as the badge.
 - Whether the garden is open is worked out from the level, and never stored.
 
+## Version 9
+
+| Table | Change |
+| --- | --- |
+| `tasks` | Adds `due_on` (a date, or empty for any time) and `repeat_days` (one bit for each weekday, 0 for never) |
+
+- A task that repeats is done only on the day in `completed_at`, so nothing is
+  reset at midnight. The rules are in `src/modules/activities/when.ts`.
+
 ## Backups
 
 A backup is a JSON file with every row of every table, plus the schema version.

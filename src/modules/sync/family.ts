@@ -1,6 +1,6 @@
 import { SyncError, type Api } from './api';
 import { seal, unseal } from './crypto';
-import { inListOrder, isExpired, readTask, stampAfter, type SyncTask } from './tasks';
+import { isExpired, readTask, stampAfter, type SyncTask } from './tasks';
 
 /** What a parent sees about a child from another device. */
 export interface ChildCard {
@@ -120,7 +120,7 @@ export async function editTask(
   code: string,
   childId: string,
   id: string,
-  change: Partial<Pick<SyncTask, 'title' | 'subjectId' | 'position' | 'removed'>>,
+  change: Partial<Pick<SyncTask, 'title' | 'subjectId' | 'dueOn' | 'repeatDays' | 'position' | 'removed'>>,
   now: number,
 ): Promise<void> {
   for (let attempt = 0; attempt < TRIES; attempt += 1) {
@@ -136,14 +136,4 @@ export async function editTask(
     if (await changeRemoteTask(api, code, childId, task, remote.version)) return;
   }
   throw new SyncError('failed', 'The task kept changing.');
-}
-
-/** The place between a task's new neighbors. */
-export function getMovedPosition(tasks: readonly SyncTask[], id: string, by: 1 | -1): number | null {
-  const open = inListOrder(tasks).filter(({ doneAt }) => doneAt === null);
-  const from = open.findIndex((task) => task.id === id);
-  const next = open[from + by];
-  if (from < 0 || !next) return null;
-  const beyond = open[from + 2 * by];
-  return beyond ? (next.position + beyond.position) / 2 : next.position + by;
 }

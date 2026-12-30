@@ -127,6 +127,40 @@ export async function getSessionReward(
   };
 }
 
+export interface StudyDay {
+  date: string;
+  minutes: number;
+  /** Most studied first. */
+  subjects: { name: string; minutes: number }[];
+}
+
+/** The days with study time in a range, and the first day ever studied. */
+export async function getStudyDays(
+  db: Database,
+  from: string,
+  to: string,
+): Promise<{ days: Map<string, StudyDay>; first: string | null }> {
+  const rows = await db.getAllAsync<{ date: string; name: string; minutes: number }>(
+    `SELECT session.local_date AS date, subject.name, SUM(session.credited_minutes) AS minutes
+     FROM study_sessions AS session JOIN study_subjects AS subject ON subject.id = session.subject_id
+     WHERE session.credited_minutes > 0 AND session.local_date BETWEEN ? AND ?
+     GROUP BY session.local_date, subject.id ORDER BY minutes DESC, subject.sort_order`,
+    [from, to],
+  );
+  const days = new Map<string, StudyDay>();
+  for (const { date, name, minutes } of rows) {
+    const day = days.get(date) ?? { date, minutes: 0, subjects: [] };
+    day.minutes += minutes;
+    day.subjects.push({ name, minutes });
+    days.set(date, day);
+  }
+  const start = await db.getFirstAsync<{ first: string | null }>(
+    'SELECT MIN(local_date) AS first FROM study_sessions WHERE credited_minutes > 0',
+    [],
+  );
+  return { days, first: start?.first ?? null };
+}
+
 export interface ProgressSummary {
   coins: number;
   totalXp: number;

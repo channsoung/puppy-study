@@ -7,6 +7,7 @@ import { getEndTime, type Session } from './session';
 
 /** Local notifications only. They tell the child time is up. The timer never depends on them. */
 const ID = 'focus-session-end';
+const BREAK_ID = 'break-end';
 const supported = Platform.OS !== 'web';
 
 /** Android decides the sound by channel, and a channel's sound can't change later. So there are two. */
@@ -57,20 +58,24 @@ export async function askToNotify(): Promise<void> {
   }
 }
 
-/** Makes the scheduled notification match the session. */
-export async function syncEndNotification(session: Session | null, sound: boolean): Promise<void> {
+/** Replaces what was planned under this ID. Without an end, nothing is planned. */
+async function plan(
+  id: string,
+  end: number | null,
+  words: { title: string; body: string },
+  sound: boolean,
+): Promise<void> {
   if (!supported) return;
   try {
-    await Notifications.cancelScheduledNotificationAsync(ID);
-    await Notifications.dismissNotificationAsync(ID);
-    const end = session && getEndTime(session);
+    await Notifications.cancelScheduledNotificationAsync(id);
+    await Notifications.dismissNotificationAsync(id);
     if (!end || end <= Date.now()) return;
     const { granted } = await Notifications.getPermissionsAsync();
     if (!granted) return;
     await prepareChannels();
     await Notifications.scheduleNotificationAsync({
-      identifier: ID,
-      content: { title: 'Great work!', body: 'Your study time is finished.', sound },
+      identifier: id,
+      content: { ...words, sound },
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.DATE,
         date: end,
@@ -81,3 +86,11 @@ export async function syncEndNotification(session: Session | null, sound: boolea
     console.warn('Could not update the notification', error);
   }
 }
+
+/** Makes the scheduled notification match the session. */
+export const syncEndNotification = (session: Session | null, sound: boolean) =>
+  plan(ID, session && getEndTime(session), { title: 'Great work!', body: 'Your study time is finished.' }, sound);
+
+/** Null when there is no break. */
+export const syncBreakNotification = (endsAt: number | null, sound: boolean) =>
+  plan(BREAK_ID, endsAt, { title: 'Break time is over', body: "Come back when you're ready." }, sound);
