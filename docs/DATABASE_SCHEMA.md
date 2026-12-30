@@ -103,6 +103,17 @@ the `install_id` it belongs to.
 - A task that repeats is done only on the day in `completed_at`, so nothing is
   reset at midnight. The rules are in `src/modules/activities/when.ts`.
 
+## Version 10
+
+| Table | Change |
+| --- | --- |
+| `study_sessions` | Adds `open_ended`: 1 for a stopwatch |
+| `app_settings` | Adds `study_sound`, an ID from `src/modules/sound/studySounds.ts` |
+
+- A stopwatch's `target_seconds` is the study time that was left that day.
+- A parent can lower `credited_minutes`, down to 0. The row stays, because rewards
+  refer to it, and nothing already paid changes.
+
 ## Backups
 
 A backup is a JSON file with every row of every table, plus the schema version.

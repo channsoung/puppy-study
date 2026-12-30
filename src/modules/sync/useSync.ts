@@ -3,6 +3,7 @@ import { AppState } from 'react-native';
 
 import { useTaskStore } from '@/modules/activities/store';
 import { useFocusStore } from '@/modules/focus/store';
+import { useProgressStore } from '@/modules/rewards/store';
 
 import { isAvailable } from './config';
 import { useSyncStore } from './store';
@@ -10,7 +11,7 @@ import { useSyncStore } from './store';
 /** Waits a little, so ticking several tasks makes one request. */
 const DELAY_MS = 3000;
 
-/** Syncs when the app opens, after a session ends, and after the list changes. */
+/** Syncs when the app opens, after a session ends, and after the list or study time changes. */
 export function useSync(ready: boolean) {
   useEffect(() => {
     if (!ready || !isAvailable) return;
@@ -33,11 +34,16 @@ export function useSync(ready: boolean) {
     const sessionEnded = useFocusStore.subscribe((now, before) => {
       if (now.reward && now.reward !== before.reward) soon(DELAY_MS);
     });
+    const minutes = ({ days }: { days: { minutes: number }[] }) => days.reduce((sum, day) => sum + day.minutes, 0);
+    const timeCorrected = useProgressStore.subscribe((now, before) => {
+      if (now.days !== before.days && minutes(now) !== minutes(before)) soon(DELAY_MS);
+    });
     return () => {
       if (timer) clearTimeout(timer);
       opened.remove();
       listChanged();
       sessionEnded();
+      timeCorrected();
     };
   }, [ready]);
 }

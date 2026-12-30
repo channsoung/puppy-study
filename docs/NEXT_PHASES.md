@@ -27,7 +27,7 @@ each phase before it starts, and the order can change.
 | 9 | 15 more items, and items that react | Built |
 | 10 | A garden, and study trophies | Built |
 | 11 | Cloud backup and sync | Steps 1 and 2 built |
-| 12 | Better timer, to-do list, and calendar | Step 1 built |
+| 12 | Better timer, to-do list, and calendar | Built. Device checks waiting |
 | 13 | Flashcards | Being discussed |
 | 14 | Android phones and tablets | Built, before Phase 12. Device checks waiting |
 
@@ -103,11 +103,16 @@ Step 1, built in version 1.6.0:
   repeating task that was missed leaves nothing behind.
 - Month calendar of study time in Progress. Days without study are plain.
 
-Step 2, not built yet:
+Step 2, built in version 1.7.0:
 
-- Optional stopwatch that stops at the daily limit.
-- In Parent Zone: correct or add study time.
-- Soft study sounds, such as rain.
+- Stopwatch: counts up until the child stops it, and stops by itself at the daily
+  limit. It earns the same as the timer.
+- In Parent Zone: make a session from the last 7 days shorter, remove it, or add
+  study time. Correcting never takes back coins, level, or badges. Added time earns
+  them as usual, within the coin limit of its day.
+- Study sounds: rain, waves, and wind. They play while the timer runs and the app is
+  open, and stay quiet when the device is on silent. `scripts/make-study-sounds.js`
+  makes them.
 
 ## Phase 13: Flashcards
 

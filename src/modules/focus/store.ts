@@ -2,7 +2,13 @@ import { create } from 'zustand';
 
 import { getDatabase } from '@/database/client';
 import { inOrder } from '@/database/queue';
-import { getMinutesOn, getSessionReward, getStudyRules, settleSessions, type SessionReward } from '@/database/repositories/rewards';
+import {
+  getMinutesOn,
+  getSessionReward,
+  getStudyRules,
+  settleSessions,
+  type SessionReward,
+} from '@/database/repositories/rewards';
 import {
   acknowledgeSessions,
   getOpenSession,
@@ -20,7 +26,17 @@ import { useAppStore } from '@/modules/settings/store';
 
 import { syncLiveActivity } from './liveActivity';
 import { askToNotify, syncEndNotification } from './notifications';
-import { catchUp, finishSession, isActive, pauseSession, resumeSession, startSession, toLocalDate, type Session } from './session';
+import {
+  catchUp,
+  finishSession,
+  isActive,
+  pauseSession,
+  resumeSession,
+  SESSION_MINUTES,
+  startSession,
+  toLocalDate,
+  type Session,
+} from './session';
 
 interface FocusState {
   status: 'loading' | 'ready' | 'error';
@@ -31,7 +47,8 @@ interface FocusState {
   reward: SessionReward | null;
   load: () => Promise<void>;
   /** These return false when the change could not be saved. */
-  start: (subjectId: string, minutes: number) => Promise<boolean>;
+  /** Without a length it is a stopwatch, which stops by itself at the daily limit. */
+  start: (subjectId: string, minutes: number | null) => Promise<boolean>;
   pause: () => Promise<boolean>;
   resume: () => Promise<boolean>;
   finish: () => Promise<boolean>;
@@ -134,10 +151,15 @@ export const useFocusStore = create<FocusState>((set, get) => {
         if (current && isActive(current)) return;
         const db = await getDatabase();
         const now = Date.now();
-        if (!fitsToday(minutes, await getMinutesOn(db, toLocalDate(now)), await getStudyRules(db))) {
+        const rules = await getStudyRules(db);
+        const minutesToday = await getMinutesOn(db, toLocalDate(now));
+        if (!fitsToday(minutes ?? SESSION_MINUTES[0], minutesToday, rules)) {
           throw new Error('This session would pass the daily limit.');
         }
-        const session = await insertSession(db, startSession(subjectId, minutes, now));
+        const session = await insertSession(
+          db,
+          startSession(subjectId, minutes ?? rules.dailyLimitMinutes - minutesToday, now, minutes === null),
+        );
         set({ session, reward: null });
         await notify(session);
       });

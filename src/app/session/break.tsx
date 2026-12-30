@@ -27,7 +27,7 @@ export default function BreakScreen() {
   const [now, setNow] = useState(() => Date.now());
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
-  const again = useStudyAgain(subject, Number(minutes));
+  const again = useStudyAgain(subject, minutes === 'stopwatch' ? null : Number(minutes));
 
   const over = endsAt !== null && now >= endsAt;
   useEffect(() => {

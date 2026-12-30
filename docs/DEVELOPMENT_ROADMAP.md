@@ -18,7 +18,7 @@ owner's approval before the next begins.
 | 9 | 15 more items, and items that react | Built. Device checks waiting |
 | 10 | A garden, and study trophies | Built. Device checks waiting |
 | 11 | Cloud backup and sync | Steps 1 and 2 built. Device checks waiting |
-| 12 | Better timer, to-do list, and calendar | Step 1 built. Device checks waiting |
+| 12 | Better timer, to-do list, and calendar | Built. Device checks waiting |
 | 14 | Android phones and tablets | Built. First build and device checks waiting |
 
 ## Phase 0 checks on the iPad
@@ -177,7 +177,11 @@ one more of the free account's 10 App IDs a week.
 - [ ] A day or repeat chosen by a parent online reaches the child's list, and
       the other way round.
 - [ ] Updating from 1.5.0 keeps the tasks and their order.
+- [ ] The stopwatch counts up on the lock screen, and stands still while paused.
+- [ ] Each study sound is pleasant and repeats without a gap. It stops on pause, and
+      starts again after leaving and opening the app.
+- [ ] Correcting study time in Parent Zone changes Progress, and coins stay.
 
 ## Next
 
-Phase 11 step 3, Phase 12 step 2, and Phase 13 are planned in [next phases](NEXT_PHASES.md).
+Phase 11 step 3 and Phase 13 are planned in [next phases](NEXT_PHASES.md).

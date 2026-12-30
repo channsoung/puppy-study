@@ -21,6 +21,7 @@ interface SessionRow {
   ended_at: string | null;
   local_date: string;
   credited_minutes: number;
+  open_ended: number;
 }
 
 const toText = (time: number | null) => (time === null ? null : new Date(time).toISOString());
@@ -37,6 +38,7 @@ const fromRow = (row: SessionRow): Session => ({
   endedAt: toTime(row.ended_at),
   localDate: row.local_date,
   creditedMinutes: row.credited_minutes,
+  openEnded: row.open_ended === 1,
 });
 
 /** Favorites come first. */
@@ -79,11 +81,12 @@ export async function insertSession(db: Database, session: NewSession): Promise<
     toText(session.startedAt),
     toText(session.lastResumedAt),
     session.localDate,
+    session.openEnded ? 1 : 0,
   ];
   const row = await db.getFirstAsync<SessionRow>(
     `INSERT INTO study_sessions
-       (subject_id, status, target_seconds, accumulated_seconds, started_at, last_resumed_at, local_date)
-     VALUES (?, ?, ?, ?, ?, ?, ?)
+       (subject_id, status, target_seconds, accumulated_seconds, started_at, last_resumed_at, local_date, open_ended)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
      RETURNING *`,
     params,
   );

@@ -49,6 +49,7 @@ export const useAppStore = create<AppState>((set, get) => {
       soundEnabled: false,
       reducedMotion: false,
       notificationsEnabled: true,
+      studySound: 'off',
     },
 
     load: async () => {

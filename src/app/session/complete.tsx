@@ -32,7 +32,7 @@ export default function SessionCompleteScreen() {
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
   const startBreak = useBreakStore((state) => state.start);
-  const length = (result?.targetSeconds ?? 0) / 60;
+  const length = result?.openEnded ? null : (result?.targetSeconds ?? 0) / 60;
   const again = useStudyAgain(result?.subjectId ?? '', length);
 
   /** Stops a second tap while the first one is still saving. */
@@ -61,7 +61,10 @@ export default function SessionCompleteScreen() {
     leave(async () => {
       if (!(await closeResult())) return false;
       startBreak();
-      router.replace({ pathname: '/session/break', params: { subject: result.subjectId, minutes: length } });
+      router.replace({
+        pathname: '/session/break',
+        params: { subject: result.subjectId, minutes: length ?? 'stopwatch' },
+      });
       return true;
     });
 

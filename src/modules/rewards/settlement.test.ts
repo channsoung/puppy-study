@@ -1,6 +1,12 @@
 import { migrate } from '@/database/migrate';
 import { migrations } from '@/database/migrations';
-import { getCoinBalance, settleSessions } from '@/database/repositories/rewards';
+import {
+  addStudyTime,
+  getCoinBalance,
+  getStudyEntries,
+  settleSessions,
+  shortenSession,
+} from '@/database/repositories/rewards';
 import { createTestDatabase } from '@/database/testDatabase';
 import type { Database } from '@/database/types';
 import { useFocusStore } from '@/modules/focus/store';
@@ -171,4 +177,34 @@ test('sessions from before rewards existed are paid once after the update', asyn
   expect(await ledger()).toEqual([{ amount: 3, reference_id: '1' }]);
   expect(progress()).toMatchObject({ coins: 3, totalXp: 15 });
   expect(focus().session).toBeNull();
+});
+
+test('a shorter session gives the day its time back, and keeps what was earned', async () => {
+  await study('reading', 30);
+  const before = progress();
+  await shortenSession(mockDb, 1, 12);
+  // Longer is not possible, so nothing is paid twice.
+  await shortenSession(mockDb, 1, 25);
+  await progress().refresh();
+  expect(selectMinutesToday(progress())).toBe(12);
+  expect(progress()).toMatchObject({ coins: before.coins, totalXp: 30, badgeIds: before.badgeIds });
+
+  await shortenSession(mockDb, 1, 0);
+  await progress().refresh();
+  expect(progress()).toMatchObject({ coins: before.coins, totalXp: 30, sessionsToday: 0 });
+  expect(await getStudyEntries(mockDb, '2027-01-01', '2027-01-31')).toEqual([]);
+});
+
+test('added time is paid once, within the coin limit of its own day', async () => {
+  await addStudyTime(mockDb, { date: '2027-01-14', subjectId: 'math', minutes: 120 }, now);
+  await addStudyTime(mockDb, { date: '2027-01-14', subjectId: 'reading', minutes: 10 }, now);
+  await relaunch();
+  // Nothing is left on screen for the child to close.
+  expect(focus().session).toBeNull();
+  expect(progress()).toMatchObject({ coins: 20, totalXp: 130 });
+  expect(selectMinutesToday(progress())).toBe(0);
+  expect(await getStudyEntries(mockDb, '2027-01-09', '2027-01-15')).toEqual([
+    { id: 2, date: '2027-01-14', subject: 'Reading', minutes: 10 },
+    { id: 1, date: '2027-01-14', subject: 'Math', minutes: 120 },
+  ]);
 });

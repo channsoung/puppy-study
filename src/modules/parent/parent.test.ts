@@ -6,7 +6,7 @@ import { DEFAULT_RULES, type StudyRules } from '@/modules/rewards/rules';
 import { useProgressStore } from '@/modules/rewards/store';
 
 import { checkCode, checkPin, createPin, formatCode, hasPin } from './pin';
-import { RULE_CONTROLS, stepRule } from './rules';
+import { RULE_CONTROLS, stepMinutes, stepRule } from './rules';
 
 let mockDb: Database;
 let mockStored: string | null = null;
@@ -102,4 +102,12 @@ test('the goal never passes the limit', () => {
   const rules = { ...DEFAULT_RULES, dailyLimitMinutes: 30, dailyGoalMinutes: 30 };
   expect(stepRule(rules, goal, 1)).toBeNull();
   expect(stepRule(rules, limit, -1)).toMatchObject({ dailyLimitMinutes: 15, dailyGoalMinutes: 15 });
+});
+
+test('minutes move in fives and stop at both ends', () => {
+  expect(stepMinutes(47, -1, 0, 47)).toBe(45);
+  expect(stepMinutes(45, 1, 0, 47)).toBe(47);
+  expect(stepMinutes(5, -1, 0, 47)).toBe(0);
+  expect(stepMinutes(3, -1, 0, 3)).toBe(0);
+  expect(stepMinutes(120, 1, 5, 120)).toBe(120);
 });

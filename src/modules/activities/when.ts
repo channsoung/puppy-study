@@ -78,6 +78,7 @@ export function describeDay(date: string, today: string): string {
   if (date === today) return 'Today';
   if (date === addDays(today, 1)) return 'Tomorrow';
   if (date > today && date < addDays(today, 7)) return WEEKDAYS[weekday(date)] ?? '';
+  if (date === addDays(today, -1)) return 'Yesterday';
   const day = fromLocalDate(date);
   return `${MONTHS[day.getMonth()]} ${day.getDate()}`;
 }

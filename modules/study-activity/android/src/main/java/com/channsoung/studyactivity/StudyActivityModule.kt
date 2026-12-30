@@ -22,8 +22,8 @@ class StudyActivityModule : Module() {
     Name("StudyActivity")
 
     // Shows the timer, or changes the one that is showing. Times are milliseconds since 1970.
-    AsyncFunction("show") { subject: String, _: Double, endsAt: Double, pausedAt: String? ->
-      show(subject, endsAt.toLong(), pausedAt)
+    AsyncFunction("show") { subject: String, startsAt: Double, endsAt: Double, pausedAt: String?, countsUp: Boolean ->
+      show(subject, startsAt.toLong(), endsAt.toLong(), pausedAt, countsUp)
     }
 
     AsyncFunction("hide") {
@@ -31,7 +31,7 @@ class StudyActivityModule : Module() {
     }
   }
 
-  private fun show(subject: String, endsAt: Long, pausedAt: String?) {
+  private fun show(subject: String, startsAt: Long, endsAt: Long, pausedAt: String?, countsUp: Boolean) {
     val manager = NotificationManagerCompat.from(context)
     if (!manager.areNotificationsEnabled()) return
     manager.createNotificationChannel(
@@ -55,15 +55,15 @@ class StudyActivityModule : Module() {
     notification.extras.putBoolean("android.requestPromotedOngoing", true)
 
     if (pausedAt != null) {
-      notification.setContentText("Paused, $pausedAt left").setShowWhen(false)
+      notification.setContentText(if (countsUp) "Paused at $pausedAt" else "Paused, $pausedAt left").setShowWhen(false)
     } else {
       // Android counts by itself and removes it at the end, even if the app is closed.
       notification
         .setContentText("Studying")
-        .setWhen(endsAt)
+        .setWhen(if (countsUp) startsAt else endsAt)
         .setShowWhen(true)
         .setUsesChronometer(true)
-        .setChronometerCountDown(true)
+        .setChronometerCountDown(!countsUp)
         .setTimeoutAfter(maxOf(1L, endsAt - System.currentTimeMillis()))
     }
 

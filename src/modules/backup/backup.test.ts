@@ -33,7 +33,7 @@ async function addSession(db: Database, date: string, minutes: number) {
 async function usedInstall() {
   const db = await newInstall();
   await savePuppyName(db, 'Biscuit');
-  await saveSettings(db, { soundEnabled: true, reducedMotion: true, notificationsEnabled: false });
+  await saveSettings(db, { soundEnabled: true, reducedMotion: true, notificationsEnabled: false, studySound: 'rain' });
   await saveStudyRules(db, { dailyLimitMinutes: 90, dailyGoalMinutes: 45, dailyCoinLimit: 30, coinsPerTenMinutes: 3 });
   await addSession(db, '2027-01-30', 30);
   await addSession(db, '2027-01-31', 25);
@@ -71,7 +71,12 @@ test('a new install gets everything back', async () => {
 
   expect(await dump(db)).toEqual(await dump(old));
   expect((await getProfile(db)).puppyName).toBe('Biscuit');
-  expect(await getSettings(db)).toEqual({ soundEnabled: true, reducedMotion: true, notificationsEnabled: false });
+  expect(await getSettings(db)).toEqual({
+    soundEnabled: true,
+    reducedMotion: true,
+    notificationsEnabled: false,
+    studySound: 'rain',
+  });
   expect((await getStudyRules(db)).dailyLimitMinutes).toBe(90);
   expect(await getCoinBalance(db)).toBe(await getCoinBalance(old));
   expect(await getTotalXp(db)).toBe(55);

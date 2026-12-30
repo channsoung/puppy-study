@@ -72,7 +72,7 @@ export async function settleSessions(db: Database, now: number): Promise<void> {
     const totals = await db.getFirstAsync<{ sessions: number; minutes: number; subjects: number; thatDay: number }>(
       `SELECT COUNT(*) AS sessions, SUM(credited_minutes) AS minutes, COUNT(DISTINCT subject_id) AS subjects,
               SUM(CASE WHEN local_date = ? THEN credited_minutes ELSE 0 END) AS thatDay
-       FROM study_sessions WHERE rewarded_at IS NOT NULL`,
+       FROM study_sessions WHERE rewarded_at IS NOT NULL AND credited_minutes > 0`,
       [localDate],
     );
     if (!totals) continue;
@@ -125,6 +125,53 @@ export async function getSessionReward(
     goalReached: thatDay >= goal && thatDay - session.creditedMinutes < goal ? goal : null,
     badgeIds: badges.map(({ id }) => id),
   };
+}
+
+export interface StudyEntry {
+  id: number;
+  date: string;
+  subject: string;
+  minutes: number;
+}
+
+/** Sessions the child has finished and seen, newest first. */
+export const getStudyEntries = (db: Database, from: string, to: string) =>
+  db.getAllAsync<StudyEntry>(
+    `SELECT session.id, session.local_date AS date, subject.name AS subject, session.credited_minutes AS minutes
+     FROM study_sessions AS session JOIN study_subjects AS subject ON subject.id = session.subject_id
+     WHERE session.credited_minutes > 0 AND session.acknowledged_at IS NOT NULL AND session.local_date BETWEEN ? AND ?
+     ORDER BY session.local_date DESC, session.id DESC`,
+    [from, to],
+  );
+
+/**
+ * Makes a session shorter. Zero takes it out of the study time, but keeps the row, because rewards
+ * refer to it. Coins, points and badges stay: the child may have used them already.
+ */
+export async function shortenSession(db: Database, id: number, minutes: number): Promise<void> {
+  await db.runAsync(
+    'UPDATE study_sessions SET credited_minutes = ? WHERE id = ? AND ended_at IS NOT NULL AND credited_minutes > ?',
+    [minutes, id, minutes],
+  );
+}
+
+/** Study time without the timer. It is paid like any other session. */
+export async function addStudyTime(
+  db: Database,
+  { date, subjectId, minutes }: { date: string; subjectId: string; minutes: number },
+  now: number,
+): Promise<void> {
+  const time = new Date(now).toISOString();
+  await db.withTransactionAsync(async () => {
+    await db.runAsync(
+      `INSERT INTO study_sessions
+         (subject_id, status, target_seconds, accumulated_seconds, started_at, ended_at, local_date,
+          credited_minutes, acknowledged_at)
+       VALUES (?, 'completed', ?, ?, ?, ?, ?, ?, ?)`,
+      [subjectId, minutes * 60, minutes * 60, time, time, date, minutes, time],
+    );
+    await settleSessions(db, now);
+  });
 }
 
 export interface StudyDay {

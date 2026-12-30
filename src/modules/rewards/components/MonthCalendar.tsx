@@ -21,7 +21,7 @@ export function MonthCalendar() {
   const compact = useCompact();
   const today = useProgressStore(selectToday);
   const goal = useProgressStore((state) => state.rules.dailyGoalMinutes);
-  const totalXp = useProgressStore((state) => state.totalXp);
+  const recent = useProgressStore((state) => state.days);
   const [month, setMonth] = useState(toMonth(today));
   const [chosen, setChosen] = useState(today);
   const [study, setStudy] = useState<{ days: Map<string, StudyDay>; first: string | null }>({
@@ -29,7 +29,7 @@ export function MonthCalendar() {
     first: null,
   });
 
-  // Reads again after each session, which changes the total.
+  // Reads again after each session or correction, which replaces the recent days.
   useEffect(() => {
     let current = true;
     inOrder(async () => getStudyDays(await getDatabase(), `${month}-01`, `${month}-31`))
@@ -40,7 +40,7 @@ export function MonthCalendar() {
     return () => {
       current = false;
     };
-  }, [month, totalXp, today]);
+  }, [month, recent]);
 
   const go = (by: 1 | -1) => {
     const next = moveMonth(month, by);

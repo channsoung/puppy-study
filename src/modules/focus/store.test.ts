@@ -139,3 +139,29 @@ test('a failed save is reported and leaves the timer as it was', async () => {
   expect(await store().pause()).toBe(true);
   quiet.mockRestore();
 });
+
+test('a stopwatch survives closing the app, and is never "early"', async () => {
+  await store().start('math', 25);
+  setTime(25);
+  await store().checkTime();
+  await store().closeResult();
+
+  // 35 of the 60 minutes are left, and that is where it stops by itself.
+  await store().start('reading', null);
+  expect(store().session).toMatchObject({ openEnded: true, targetSeconds: 35 * 60 });
+  setTime(37);
+  await relaunch();
+  await store().finish();
+  expect(store().session).toMatchObject({ status: 'completed', openEnded: true, creditedMinutes: 12 });
+  await store().closeResult();
+
+  await store().start('reading', null);
+  setTime(300);
+  await relaunch();
+  expect(store().session).toMatchObject({ status: 'completed', creditedMinutes: 23 });
+  await store().closeResult();
+
+  const error = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+  expect(await store().start('reading', null)).toBe(false);
+  error.mockRestore();
+});

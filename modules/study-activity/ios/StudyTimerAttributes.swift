@@ -9,7 +9,9 @@ struct StudyTimerAttributes: ActivityAttributes {
     /// When a session with no pauses would have begun, so the bar shows the right part.
     var startsAt: Date
     var endsAt: Date
-    /// Set while paused: the time left, such as "12:05".
+    /// Set while paused: the time to show, such as "12:05".
     var pausedAt: String?
+    /// True for a stopwatch. Optional, so a timer started by an older version can still be read.
+    var countsUp: Bool?
   }
 }

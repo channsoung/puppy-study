@@ -1,18 +1,20 @@
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { ScrollView, StyleSheet, Switch, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
-import { useCompact, useLayout } from '@/components/useLayout';
+import { useLayout } from '@/components/useLayout';
 import { BackupSection } from '@/modules/backup/components/BackupSection';
 import { askToNotify } from '@/modules/focus/notifications';
 import { useProgressStore } from '@/modules/rewards/store';
 import { useAppStore } from '@/modules/settings/store';
 import { FamilyLists } from '@/modules/sync/components/FamilyLists';
 import { OnlineSection } from '@/modules/sync/components/OnlineSection';
-import { colors, fonts, radius, smallControl, space } from '@/theme';
+import { colors, fonts, radius, space } from '@/theme';
 
 import { RULE_CONTROLS, stepRule } from '../rules';
+import { Step } from './Step';
+import { StudyTimeSection } from './StudyTimeSection';
 
 const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
@@ -131,6 +133,7 @@ export function ParentSettings({ onClose, onChangePin }: { onClose: () => void; 
               </View>
             ))}
           </View>
+          <StudyTimeSection />
           <OnlineSection />
           <BackupSection />
           <View style={styles.pin}>
@@ -151,38 +154,6 @@ function Label({ label, help }: { label: string; help: string }) {
         {help}
       </AppText>
     </View>
-  );
-}
-
-function Step({
-  sign,
-  label,
-  disabled,
-  onPress,
-}: {
-  sign: string;
-  label: string;
-  disabled: boolean;
-  onPress: () => void;
-}) {
-  const compact = useCompact();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      hitSlop={compact ? smallControl.phoneSlop : 0}
-      accessibilityState={{ disabled }}
-      disabled={disabled}
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.step,
-        compact && styles.stepCompact,
-        pressed && styles.pressed,
-        disabled && styles.disabled,
-      ]}
-    >
-      <AppText style={styles.sign}>{sign}</AppText>
-    </Pressable>
   );
 }
 
@@ -215,20 +186,6 @@ const styles = StyleSheet.create({
   valueCompact: { width: 66, fontSize: 16, lineHeight: 22 },
   label: { flex: 1 },
   value: { width: 84, textAlign: 'center', fontFamily: fonts.heading, fontSize: 19, lineHeight: 26 },
-  step: {
-    width: 48,
-    height: 48,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radius.full,
-    borderWidth: 1.5,
-    borderColor: colors.borderSubtle,
-    backgroundColor: colors.surfaceElevated,
-  },
-  stepCompact: { width: 40, height: 40 },
-  sign: { fontFamily: fonts.bodyStrong, fontSize: 24, lineHeight: 30 },
-  pressed: { backgroundColor: colors.selected },
-  disabled: { opacity: 0.4 },
   summary: { gap: space[3], padding: space[6], borderRadius: radius.xl, backgroundColor: '#E4EDF1' },
   summaryCompact: { gap: space[2], padding: space[4], borderRadius: radius.lg },
   subject: { flexDirection: 'row', justifyContent: 'space-between' },

@@ -17,6 +17,8 @@ export interface Session {
   /** The child's calendar day when the session began, as YYYY-MM-DD. */
   localDate: string;
   creditedMinutes: number;
+  /** A stopwatch. It counts up, and its target is only where it stops by itself. */
+  openEnded: boolean;
 }
 
 export type NewSession = Omit<Session, 'id'>;
@@ -34,13 +36,11 @@ export function getLastDays(now: number, count = 7): string[] {
   const today = new Date(now);
   return Array.from({ length: count }, (_, index) =>
     // Noon avoids days that are 23 or 25 hours long.
-    toLocalDate(
-      new Date(today.getFullYear(), today.getMonth(), today.getDate() - (count - 1 - index), 12).getTime(),
-    ),
+    toLocalDate(new Date(today.getFullYear(), today.getMonth(), today.getDate() - (count - 1 - index), 12).getTime()),
   );
 }
 
-export function startSession(subjectId: string, minutes: number, now: number): NewSession {
+export function startSession(subjectId: string, minutes: number, now: number, openEnded = false): NewSession {
   return {
     subjectId,
     status: 'running',
@@ -51,6 +51,7 @@ export function startSession(subjectId: string, minutes: number, now: number): N
     endedAt: null,
     localDate: toLocalDate(now),
     creditedMinutes: 0,
+    openEnded,
   };
 }
 
@@ -101,7 +102,10 @@ export function catchUp(session: Session, now: number): Session {
   };
 }
 
-/** Ends a session at the child's request. Whole minutes count. Under one minute is discarded. */
+/**
+ * Ends a session at the child's request. Whole minutes count. Under one minute is discarded. A
+ * stopwatch has no planned length, so stopping it is never early.
+ */
 export function finishSession(session: Session, now: number): Session {
   const current = catchUp(session, now);
   if (!isActive(current)) return current;
@@ -109,7 +113,7 @@ export function finishSession(session: Session, now: number): Session {
   const minutes = Math.floor(elapsed / 60);
   return {
     ...current,
-    status: minutes >= 1 ? 'finished_early' : 'discarded',
+    status: minutes < 1 ? 'discarded' : current.openEnded ? 'completed' : 'finished_early',
     accumulatedSeconds: elapsed,
     lastResumedAt: null,
     endedAt: now,

@@ -9,6 +9,7 @@ import { PuppyAvatar } from '@/modules/companion/components/PuppyAvatar';
 import { Countdown } from '@/modules/focus/components/Countdown';
 import { FinishEarlyDialog } from '@/modules/focus/components/FinishEarlyDialog';
 import { KeepScreenOn } from '@/modules/focus/components/KeepScreenOn';
+import { StudySoundButton } from '@/modules/sound/components/StudySoundButton';
 import { getElapsedSeconds, getRemainingSeconds } from '@/modules/focus/session';
 import { useFocusStore } from '@/modules/focus/store';
 import { SubjectIcon } from '@/modules/focus/subjects';
@@ -98,18 +99,21 @@ export default function ActiveSessionScreen() {
             <AppText variant="h2">{running ? (subject?.name ?? 'Study time') : 'Paused'}</AppText>
           </View>
           <Countdown
-            seconds={getRemainingSeconds(session, time)}
+            seconds={session.openEnded ? Math.floor(elapsed) : getRemainingSeconds(session, time)}
+            countsUp={session.openEnded}
             fontSize={Math.min(164, width * 0.24, height * 0.2)}
           />
-          <View
-            style={[
-              styles.track,
-              compact && styles.trackCompact,
-              { width: Math.min(compact ? 280 : 440, width - space[6] * 2) },
-            ]}
-          >
-            <View style={[styles.fill, { width: `${(elapsed / session.targetSeconds) * 100}%` }]} />
-          </View>
+          {!session.openEnded && (
+            <View
+              style={[
+                styles.track,
+                compact && styles.trackCompact,
+                { width: Math.min(compact ? 280 : 440, width - space[6] * 2) },
+              ]}
+            >
+              <View style={[styles.fill, { width: `${(elapsed / session.targetSeconds) * 100}%` }]} />
+            </View>
+          )}
         </View>
 
         <View style={styles.puppy}>
@@ -130,13 +134,19 @@ export default function ActiveSessionScreen() {
           <View style={compact ? styles.mainCompact : styles.mainAction}>
             <Button label={running ? 'Pause' : 'Resume'} onPress={() => void attempt(running ? pause : resume)} />
           </View>
-          <Button variant="secondary" label="Finish early" onPress={() => void openDialog()} />
+          <Button
+            variant="secondary"
+            label={session.openEnded ? 'Finish' : 'Finish early'}
+            onPress={() => void openDialog()}
+          />
         </View>
+        <StudySoundButton running={running} />
       </View>
 
       {dialog && (
         <FinishEarlyDialog
           minutes={Math.floor(elapsed / 60)}
+          stopwatch={session.openEnded}
           puppyName={puppyName}
           onKeepGoing={keepGoing}
           onFinish={finishNow}

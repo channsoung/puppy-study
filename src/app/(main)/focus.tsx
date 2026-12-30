@@ -25,21 +25,27 @@ export default function FocusSetupScreen() {
   /** Set when the child chose "Study this" on a task. */
   const { subject: asked } = useLocalSearchParams<{ subject?: string }>();
   const [subjectId, setSubjectId] = useState((subjects.find(({ id }) => id === asked) ?? subjects[0])?.id);
-  const [choice, setChoice] = useState<number>(15);
+  const [choice, setChoice] = useState<number | 'stopwatch'>(15);
   const [starting, setStarting] = useState(false);
   const [failed, setFailed] = useState(false);
 
+  const subject = subjects.find(({ id }) => id === subjectId);
   const rules = useProgressStore((state) => state.rules);
   const minutesToday = useProgressStore(selectMinutesToday);
-  const minutes = getAllowedMinutes(choice, SESSION_MINUTES, minutesToday, rules);
+  // The stopwatch switches off together with the shortest timer.
+  const canStopwatch = fitsToday(SESSION_MINUTES[0], minutesToday, rules);
+  const stopwatch = choice === 'stopwatch' && canStopwatch;
+  const minutes = stopwatch
+    ? null
+    : getAllowedMinutes(choice === 'stopwatch' ? 0 : choice, SESSION_MINUTES, minutesToday, rules) || null;
+  const ready = subject !== undefined && (stopwatch || minutes !== null);
 
-  const subject = subjects.find(({ id }) => id === subjectId);
   const rows = Array.from({ length: Math.ceil(subjects.length / PER_ROW) }, (_, row) =>
     subjects.slice(row * PER_ROW, (row + 1) * PER_ROW),
   );
 
   const begin = async () => {
-    if (!subject || minutes === null) return;
+    if (!ready) return;
     setStarting(true);
     setFailed(false);
     if (await start(subject.id, minutes)) {
@@ -108,17 +114,32 @@ export default function FocusSetupScreen() {
                 </ChoiceTile>
               ))}
             </View>
+            <View style={styles.row}>
+              <ChoiceTile
+                label="Stopwatch"
+                selected={stopwatch}
+                onPress={() => setChoice('stopwatch')}
+                disabled={!canStopwatch}
+                height={compact ? 48 : 64}
+                background={stopwatch ? colors.selected : colors.surface}
+                outline={colors.borderSubtle}
+              >
+                <AppText variant="bodyLg">Stopwatch</AppText>
+              </ChoiceTile>
+            </View>
           </View>
 
           <View style={styles.footer}>
             <AppText variant="bodyLg" style={styles.summary}>
               {failed
                 ? "That didn't start. Please try again."
-                : minutes === null
-                  ? "That's plenty for today. Time to play!"
-                  : subject && `${subject.name} for ${minutes} minutes`}
+                : stopwatch
+                  ? subject && `${subject.name}, until you say stop`
+                  : minutes === null
+                    ? "That's plenty for today. Time to play!"
+                    : subject && `${subject.name} for ${minutes} minutes`}
             </AppText>
-            <Button label="Start" disabled={!subject || minutes === null || starting} onPress={() => void begin()} />
+            <Button label="Start" disabled={!ready || starting} onPress={() => void begin()} />
           </View>
         </View>
       </View>

@@ -79,7 +79,7 @@ private struct LockScreenView: View {
   }
 }
 
-/// iOS counts this down by itself. The app does not need to be running.
+/// iOS counts this by itself, down for a timer and up for a stopwatch. The app does not need to be running.
 private struct TimeLeft: View {
   let context: Timer
 
@@ -90,7 +90,10 @@ private struct TimeLeft: View {
       } else if context.isStale {
         Text("Done!")
       } else {
-        Text(timerInterval: context.state.startsAt...context.state.endsAt, countsDown: true)
+        Text(
+          timerInterval: context.state.startsAt...context.state.endsAt,
+          countsDown: context.state.countsUp != true
+        )
       }
     }
     .monospacedDigit()
@@ -104,7 +107,8 @@ private struct TimeBar: View {
   let context: Timer
 
   var body: some View {
-    if context.state.pausedAt == nil && !context.isStale {
+    // A stopwatch has no planned end, so it has no bar.
+    if context.state.pausedAt == nil && !context.isStale && context.state.countsUp != true {
       ProgressView(
         timerInterval: context.state.startsAt...context.state.endsAt,
         countsDown: false,

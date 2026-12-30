@@ -6,14 +6,16 @@ public class StudyActivityModule: Module {
     Name("StudyActivity")
 
     /// Shows the timer, or changes the one that is showing. Times are milliseconds since 1970.
-    AsyncFunction("show") { (subject: String, startsAt: Double, endsAt: Double, pausedAt: String?) in
+    AsyncFunction("show") {
+      (subject: String, startsAt: Double, endsAt: Double, pausedAt: String?, countsUp: Bool) in
       guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
       let end = Date(timeIntervalSince1970: endsAt / 1000)
       let state = StudyTimerAttributes.ContentState(
         subject: subject,
         startsAt: Date(timeIntervalSince1970: startsAt / 1000),
         endsAt: end,
-        pausedAt: pausedAt
+        pausedAt: pausedAt,
+        countsUp: countsUp
       )
       // At this time iOS redraws it by itself, even if the app is closed.
       let content = ActivityContent(state: state, staleDate: pausedAt == nil ? end : nil)
