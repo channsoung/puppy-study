@@ -28,7 +28,7 @@ each phase before it starts, and the order can change.
 | 10 | A garden, and study trophies | Built |
 | 11 | Cloud backup and sync | Steps 1 and 2 built |
 | 12 | Better timer, to-do list, and calendar | Built. Device checks waiting |
-| 13 | Flashcards | Being discussed |
+| 13 | Flashcards | Built. Device checks waiting |
 | 14 | Android phones and tablets | Built, before Phase 12. Device checks waiting |
 
 ## Phase 7: Setup and personalization
@@ -116,8 +116,16 @@ Step 2, built in version 1.7.0:
 
 ## Phase 13: Flashcards
 
-- Sets of cards with a front and back, made by the child or a parent.
-- Quiz with "I knew it" and "Still learning". No failing score.
+Built in version 1.8.0, under Activities:
+
+- Sets of cards with a front and back, made by the child or a parent on the same
+  device. Up to 50 sets, with 60 cards in each. Backups include them.
+- Practice with "I knew it" and "Still learning". A card that is still being learned
+  comes back after three others, and comes first next time. There is no score, no
+  clock, and the child can stop at any card.
+- Practice earns no coins, because tapping quickly would pay better than studying.
+
+Making cards from another device belongs to Phase 11 step 3.
 
 ## Phase 14: Android
 

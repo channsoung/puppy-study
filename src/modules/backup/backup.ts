@@ -15,6 +15,8 @@ export const TABLES = [
   'inventory',
   'room_layout',
   'tasks',
+  'card_sets',
+  'cards',
 ] as const;
 
 const APP = 'puppy-study';
@@ -82,7 +84,9 @@ export function readBackup(text: string): ReadResult {
     isObject(tables) &&
     Object.keys(tables).every((name) => (TABLES as readonly string[]).includes(name)) &&
     Object.values(tables).every((rows) => Array.isArray(rows) && rows.every(isRow)) &&
-    ['app_profile', 'app_settings', 'puppy_progress'].every((name) => (tables[name] as Row[] | undefined)?.length === 1);
+    ['app_profile', 'app_settings', 'puppy_progress'].every(
+      (name) => (tables[name] as Row[] | undefined)?.length === 1,
+    );
   return valid ? { ok: true, backup: data as unknown as Backup } : { ok: false, reason: 'invalid' };
 }
 

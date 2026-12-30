@@ -3,6 +3,7 @@ import { migrations } from '@/database/migrations';
 import { getInstallId, getProfile, savePuppyName } from '@/database/repositories/profile';
 import { getCoinBalance, getStudyRules, getTotalXp, settleSessions } from '@/database/repositories/rewards';
 import { buyItem, getLayout, getOwnedItems, saveLayout } from '@/database/repositories/room';
+import { addCard, addSet, getCardSets, setKnown } from '@/database/repositories/cards';
 import { saveSettings, saveStudyRules, getSettings } from '@/database/repositories/settings';
 import { ANY_TIME } from '@/modules/activities/when';
 import { addTask, getTasks, setTaskDone } from '@/database/repositories/tasks';
@@ -41,6 +42,9 @@ async function usedInstall() {
   await saveLayout(db, 'garden', [{ itemId: 'plant', x: 0.25, y: 0.5, flipped: true }]);
   await addTask(db, { title: "Learn 'tricky' words", subjectId: 'reading', ...ANY_TIME }, NOW);
   await setTaskDone(db, 1, true, NOW);
+  const set = await addSet(db, { title: 'Spelling', subjectId: 'reading' }, NOW);
+  await addCard(db, set, { front: 'freind?', back: 'friend' }, NOW);
+  await setKnown(db, 1, true);
   return db;
 }
 
@@ -85,6 +89,8 @@ test('a new install gets everything back', async () => {
   expect(layout).toHaveLength(4);
   expect(layout).toContainEqual({ room: 'garden', itemId: 'plant', x: 0.25, y: 0.5, flipped: true });
   expect((await getTasks(db))[0]).toMatchObject({ title: "Learn 'tricky' words", doneAt: expect.any(String) });
+  expect(await getCardSets(db)).toEqual(await getCardSets(old));
+  expect((await getCardSets(db))[0]?.cards).toMatchObject([{ back: 'friend', known: true }]);
   // The PIN stays the one chosen on this iPad.
   expect(await getInstallId(db)).toBe(installId);
 });

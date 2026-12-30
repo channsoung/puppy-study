@@ -61,7 +61,7 @@ const USE: ((db: Database) => Promise<unknown>)[] = [
     ),
 ];
 
-test.each([1, 2, 3, 4, 5, 6, 7, 8, 9])('updating straight from version %i keeps everything', async (version) => {
+test.each([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])('updating straight from version %i keeps everything', async (version) => {
   const db = createTestDatabase();
   for (let step = 1; step <= version; step += 1) {
     await migrate(db, migrations.slice(0, step));

@@ -1,10 +1,11 @@
-import { StyleSheet, TextInput, type TextInputProps } from 'react-native';
+import type { ComponentProps } from 'react';
+import { StyleSheet, TextInput } from 'react-native';
 
 import { colors, fonts, maxFontScale, phoneMaxFontScale, radius, space } from '@/theme';
 
 import { useCompact } from './useLayout';
 
-export function NameField({ style, ...rest }: TextInputProps) {
+export function NameField({ style, ...rest }: ComponentProps<typeof TextInput>) {
   const compact = useCompact();
   return (
     <TextInput

@@ -8,6 +8,7 @@ import { rooms } from './007-rooms';
 import { taskSync } from './008-task-sync';
 import { taskDays } from './009-task-days';
 import { stopwatchAndSound } from './010-stopwatch-sound';
+import { flashcards } from './011-flashcards';
 
 /**
  * Ordered list of schema changes. The position in this list is the schema version.
@@ -24,4 +25,5 @@ export const migrations: readonly string[] = [
   taskSync,
   taskDays,
   stopwatchAndSound,
+  flashcards,
 ];

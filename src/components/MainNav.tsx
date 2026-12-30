@@ -57,7 +57,7 @@ export function MainNav() {
         </View>
       )}
       {ITEMS.map(({ href, label, icon }) => {
-        const selected = pathname === href;
+        const selected = pathname === href || (href === '/activities' && pathname.startsWith('/flashcards'));
         return (
           <Pressable
             key={href}

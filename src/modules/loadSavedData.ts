@@ -1,4 +1,5 @@
 import { useTaskStore } from './activities/store';
+import { useCardStore } from './cards/store';
 import { useFocusStore } from './focus/store';
 import { useLookStore } from './look/store';
 import { useRoomStore } from './room/store';
@@ -12,4 +13,5 @@ export async function loadSavedData(): Promise<void> {
   await useFocusStore.getState().load();
   await useRoomStore.getState().load();
   await useTaskStore.getState().load();
+  await useCardStore.getState().load();
 }

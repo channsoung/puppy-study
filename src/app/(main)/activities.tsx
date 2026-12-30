@@ -4,12 +4,12 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { AppText } from '@/components/AppText';
-import { Button } from '@/components/Button';
-import { Dialog } from '@/components/Dialog';
+import { RemoveDialog } from '@/components/RemoveDialog';
 import { ScreenScroll } from '@/components/ScreenScroll';
 import { SmallButton } from '@/components/SmallButton';
 import { useCompact, useLayout } from '@/components/useLayout';
 import type { Task } from '@/database/repositories/tasks';
+import { ActivityTabs } from '@/modules/activities/components/ActivityTabs';
 import { TaskForm } from '@/modules/activities/components/TaskForm';
 import { useTaskStore } from '@/modules/activities/store';
 import { describeWhen, getMovedPosition, isDone, sortTasks } from '@/modules/activities/when';
@@ -107,7 +107,8 @@ export default function ActivitiesScreen() {
   };
 
   return (
-    <ScreenScroll title="To do">
+    <ScreenScroll title="Activities">
+      <ActivityTabs current="/activities" />
       <TaskForm placeholder="What do you need to do?" today={today} onSave={(draft) => change(add(draft))} />
       {failed && <AppText accessibilityLiveRegion="polite">That didn&apos;t save. Please try again.</AppText>}
 
@@ -143,26 +144,19 @@ export default function ActivitiesScreen() {
       </View>
 
       {removing && (
-        <Dialog onClose={() => setRemoving(null)} maxWidth={460}>
-          <AppText variant="h1" style={styles.center}>
-            Remove this?
-          </AppText>
-          <AppText variant="bodyLg" style={styles.center}>
-            {removing.repeatDays > 0
+        <RemoveDialog
+          line={
+            removing.repeatDays > 0
               ? `"${removing.title}" won't come back on other days.`
-              : `"${removing.title}" will leave your list.`}
-          </AppText>
-          <Button label="Keep it" onPress={() => setRemoving(null)} />
-          <Button
-            variant="secondary"
-            label="Yes, remove"
-            onPress={() => {
-              setRemoving(null);
-              setEditing(null);
-              void change(remove(removing.id));
-            }}
-          />
-        </Dialog>
+              : `"${removing.title}" will leave your list.`
+          }
+          onKeep={() => setRemoving(null)}
+          onRemove={() => {
+            setRemoving(null);
+            setEditing(null);
+            void change(remove(removing.id));
+          }}
+        />
       )}
     </ScreenScroll>
   );
@@ -251,7 +245,6 @@ function TaskRow({
 
 const styles = StyleSheet.create({
   strong: { fontFamily: fonts.bodyStrong },
-  center: { textAlign: 'center' },
   section: { gap: space[3] },
   header: { minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   list: {

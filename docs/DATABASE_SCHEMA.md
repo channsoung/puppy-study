@@ -114,6 +114,16 @@ the `install_id` it belongs to.
 - A parent can lower `credited_minutes`, down to 0. The row stays, because rewards
   refer to it, and nothing already paid changes.
 
+## Version 11
+
+| Table | Columns |
+| --- | --- |
+| `card_sets` | `id`, `title`, `subject_id`, `created_at` |
+| `cards` | `id`, `set_id`, `front`, `back`, `known`, `created_at` |
+
+- `known` is the child's first answer in the last practice. It only decides which
+  cards come first. Changing the words of a card sets it back to 0.
+
 ## Backups
 
 A backup is a JSON file with every row of every table, plus the schema version.

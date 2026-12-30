@@ -19,6 +19,7 @@ owner's approval before the next begins.
 | 10 | A garden, and study trophies | Built. Device checks waiting |
 | 11 | Cloud backup and sync | Steps 1 and 2 built. Device checks waiting |
 | 12 | Better timer, to-do list, and calendar | Built. Device checks waiting |
+| 13 | Flashcards | Built. Device checks waiting |
 | 14 | Android phones and tablets | Built. First build and device checks waiting |
 
 ## Phase 0 checks on the iPad
@@ -182,6 +183,15 @@ one more of the free account's 10 App IDs a week.
       starts again after leaving and opening the app.
 - [ ] Correcting study time in Parent Zone changes Progress, and coins stay.
 
+## Phase 13 checks on a device
+
+- [ ] The keyboard's Next key goes from the front to the back of a card, and Done adds
+      it and is ready for the next one.
+- [ ] The keyboard does not cover the boxes while adding or editing a card.
+- [ ] Cards turn over smoothly, and change at once with Reduce Motion on.
+- [ ] A long question fits on the card on an iPhone.
+- [ ] A restored backup has the cards.
+
 ## Next
 
-Phase 11 step 3 and Phase 13 are planned in [next phases](NEXT_PHASES.md).
+Phase 11 step 3 is planned in [next phases](NEXT_PHASES.md).

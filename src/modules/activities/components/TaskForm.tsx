@@ -1,14 +1,12 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { NameField } from '@/components/NameField';
-import { useCompact } from '@/components/useLayout';
 import { MAX_TASK_LENGTH, type TaskDraft } from '@/database/repositories/tasks';
-import { SubjectIcon, subjectColor } from '@/modules/focus/subjects';
+import { SubjectPicker } from '@/modules/focus/components/SubjectPicker';
 import { useFocusStore } from '@/modules/focus/store';
-import { colors, fonts, radius, space } from '@/theme';
+import { colors, space } from '@/theme';
 
 import { cleanTaskTitle } from '../store';
 import { ANY_TIME, type When } from '../when';
@@ -33,7 +31,6 @@ export function TaskForm({
   onCancel?: () => void;
   onRemove?: () => void;
 }) {
-  const compact = useCompact();
   const subjects = useFocusStore((state) => state.subjects);
   const [title, setTitle] = useState(start?.title ?? '');
   const [subjectId, setSubjectId] = useState(start?.subjectId ?? subjects[0]?.id ?? 'other');
@@ -70,29 +67,7 @@ export function TaskForm({
       {/* The choices appear once there is something to choose them for. */}
       {(start || title !== '') && (
         <>
-          <View accessibilityRole="radiogroup" accessibilityLabel="Subject" style={styles.wrap}>
-            {subjects.map(({ id, name, icon, color }) => (
-              <Pressable
-                key={id}
-                accessibilityRole="radio"
-                accessibilityLabel={name}
-                accessibilityState={{ checked: id === subjectId }}
-                onPress={() => setSubjectId(id)}
-                hitSlop={compact ? 2 : 0}
-                style={[
-                  styles.subject,
-                  compact && styles.subjectCompact,
-                  {
-                    backgroundColor: subjectColor(color),
-                    borderColor: id === subjectId ? colors.textPrimary : 'transparent',
-                  },
-                ]}
-              >
-                <SubjectIcon icon={icon} size={compact ? 18 : 22} />
-                <AppText style={styles.strong}>{name}</AppText>
-              </Pressable>
-            ))}
-          </View>
+          <SubjectPicker value={subjectId} onChange={setSubjectId} />
           <WhenPicker value={when} today={today} onChange={setWhen} />
         </>
       )}
@@ -111,16 +86,5 @@ const styles = StyleSheet.create({
   form: { gap: space[3] },
   row: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
   field: { flex: 1, minWidth: 0 },
-  strong: { fontFamily: fonts.bodyStrong },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },
-  subject: {
-    height: 48,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space[2],
-    paddingHorizontal: space[4],
-    borderRadius: radius.full,
-    borderWidth: 2.5,
-  },
-  subjectCompact: { height: 40, gap: space[1], paddingHorizontal: space[3], borderWidth: 2 },
 });
