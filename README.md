@@ -4,7 +4,7 @@ A cozy study companion for children, with a Corgi puppy named Coco.
 It works offline, has no ads, and keeps its data on the device. A parent can turn on an encrypted
 [online backup and shared to-do list](docs/SYNC_DESIGN.md). It runs on iPad, iPhone, and Android.
 
-**Status:** Version 1.8.0. Phases 0 to 10, part of 11, and 12 to 14 (Android) are built, and the last device checks are waiting. See the [roadmap](docs/DEVELOPMENT_ROADMAP.md).
+**Status:** Version 1.8.0. Everything planned is built except full sync (Phase 11 step 3). Phases 12 and 13 are not tested on a device yet. See the [roadmap](docs/DEVELOPMENT_ROADMAP.md).
 
 ## Set up on Windows
 

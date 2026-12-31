@@ -4,23 +4,33 @@ Details and acceptance criteria are in section 14 of the
 [master brief](../puppy-study-claude-master-brief.md). Each phase needs the
 owner's approval before the next begins.
 
-| Phase | Goal | Status |
-| --- | --- | --- |
-| 0 | Foundation | Built. iPad checks waiting |
-| 1 | Coco and the room | Built. iPad checks and art approval waiting |
-| 2 | Focus timer | Built. iPad checks waiting |
-| 3 | Rewards and progress | Built. iPad checks waiting |
-| 4 | Room customization | Built. iPad checks waiting |
-| 5 | Tasks, Parent Zone, and backup | Built. iPad checks waiting |
-| 6 | Polish and release | Built. iPad checks waiting |
-| 7 | Setup and personalization | Built. Device checks waiting |
-| 8 | Wardrobe, wallpapers, and 15 items | Built. Device checks waiting |
-| 9 | 15 more items, and items that react | Built. Device checks waiting |
-| 10 | A garden, and study trophies | Built. Device checks waiting |
-| 11 | Cloud backup and sync | Steps 1 and 2 built. Device checks waiting |
-| 12 | Better timer, to-do list, and calendar | Built. Device checks waiting |
-| 13 | Flashcards | Built. Device checks waiting |
-| 14 | Android phones and tablets | Built. First build and device checks waiting |
+## Where things stand
+
+Updated 2026-12-31. The code is at version 1.8.0.
+
+| Phase | Goal | Built in | On a device |
+| --- | --- | --- | --- |
+| 0 to 6 | Foundation, Coco, timer, rewards, room, Parent Zone, and polish | 1.0.0 | Tested, seems OK |
+| 7 to 10 | Setup, wardrobe, 30 more items, garden, and trophies | 1.3.0 or earlier | Tested, seems OK |
+| 11 | Online backup and shared to-do list (steps 1 and 2) | 1.4.0 | To confirm, with two devices |
+| 11 | Full sync (step 3) | **Not built** | |
+| 12 | Breaks, stopwatch, to-do list, calendar, and study sounds | 1.6.0 and 1.7.0 | **Not yet** |
+| 13 | Flashcards | 1.8.0 | **Not yet** |
+| 14 | Android phones and tablets | 1.5.0 | To confirm, on an Android device |
+
+The owner tested the app on a device and reported on 2026-12-31 that it seems OK. That
+was a general try, so the boxes below stay open until someone checks each one. The
+newest IPA and APK made for installing were both version 1.5.0, so an installed app cannot have
+covered Phases 12 and 13.
+
+## Pending
+
+1. Run **Build IPA** on `main` for version 1.8.0, and **Build APK** if Android is used.
+   GitHub's own checks passed for 1.8.0, and the Android app built and opened on an
+   emulator. The iPhone and iPad part of the stopwatch countdown has not been compiled yet.
+2. Install it over the current app, then do the Phase 12 and 13 checks.
+3. Confirm Online family with two devices, using the Phase 11 checks.
+4. Build Phase 11 step 3, planned in [next phases](NEXT_PHASES.md).
 
 ## Phase 0 checks on the iPad
 
@@ -191,7 +201,3 @@ one more of the free account's 10 App IDs a week.
 - [ ] Cards turn over smoothly, and change at once with Reduce Motion on.
 - [ ] A long question fits on the card on an iPhone.
 - [ ] A restored backup has the cards.
-
-## Next
-
-Phase 11 step 3 is planned in [next phases](NEXT_PHASES.md).

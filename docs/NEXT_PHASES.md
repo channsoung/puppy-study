@@ -26,10 +26,12 @@ each phase before it starts, and the order can change.
 | 8 | Coco's wardrobe, wallpapers, and 15 items | Built |
 | 9 | 15 more items, and items that react | Built |
 | 10 | A garden, and study trophies | Built |
-| 11 | Cloud backup and sync | Steps 1 and 2 built |
-| 12 | Better timer, to-do list, and calendar | Built. Device checks waiting |
-| 13 | Flashcards | Built. Device checks waiting |
-| 14 | Android phones and tablets | Built, before Phase 12. Device checks waiting |
+| 11 | Cloud backup and sync | Steps 1 and 2 built. **Step 3 is the only planned work left** |
+| 12 | Better timer, to-do list, and calendar | Built. Not on a device yet |
+| 13 | Flashcards | Built. Not on a device yet |
+| 14 | Android phones and tablets | Built, before Phase 12. To confirm on a device |
+
+What is tested and what is pending is in the [roadmap](DEVELOPMENT_ROADMAP.md).
 
 ## Phase 7: Setup and personalization
 
@@ -69,8 +71,19 @@ Steps 1 and 2 are built. How it works and how to set it up is in
    and keeps several recent copies.
 2. **Shared to-do list.** From a phone, a parent reviews each child's tasks, and
    adds, edits, reorders, or removes them. Changes from both sides are kept.
-3. **Full sync.** Several devices share one child's progress, and one parent can
-   follow several children.
+3. **Full sync.** Not built. Several devices share one child's progress, and one parent
+   can follow several children.
+
+What step 3 still needs:
+
+- Combine study time, coins, and progress when one child uses two devices.
+- Several children on one device, each with a separate database file. Today each child
+  needs their own device.
+- A parent sees each child's progress from another device. Today they see only the
+  to-do lists.
+- A parent makes flashcards from another device.
+- IDs that are unique across devices for sessions, coins, room items, and cards. Tasks
+  already have them.
 
 Rules:
 
@@ -84,11 +97,11 @@ Rules:
 - This repository is public. Only the publishable key may be in the app, every
   table needs row level security, and secret keys are never committed.
 
-Before building:
+Before building step 3:
 
+- Confirm steps 1 and 2 with two real devices.
 - Read Supabase's current terms and privacy policy about children's data.
 - Free projects pause after about a week with little activity. The app must cope.
-- Sync needs stable IDs that are unique across devices. Today's IDs are not.
 
 ## Phase 12: Better timer, to-do list, and calendar
 
@@ -150,6 +163,18 @@ code, so later phases reach both kinds of device.
 Not included: Google Play. It needs a paid account and extra review for
 children's apps.
 
+## Ideas with no decision yet
+
+None of these is promised. Each needs the owner's approval first.
+
+- Resizing and rotating items in the room.
+- Quizzes with choices to pick from.
+- Coco eating and playing.
+- Small vibrations when something good happens.
+- A fuller progress report for parents.
+- Languages other than English.
+- More puppies.
+
 ## Compared with Study Bunny
 
 From its [tutorial](https://superbyte.site/tutorial), read 2026-12-29.
@@ -157,10 +182,10 @@ From its [tutorial](https://superbyte.site/tutorial), read 2026-12-29.
 | Study Bunny | Puppy Study |
 | --- | --- |
 | Countdown, subjects, early finish, to-do list, shop, dragging items | Built |
-| Break timer, repeat session, stopwatch, task editing and reordering, calendar, editing time, music | Phase 12 |
-| Flashcards and quizzes | Phase 13 |
-| Clothes, backgrounds, animated items, trophies, trying items first | Phases 8 to 10 |
-| Cloud save by hand, which can overwrite newer data | Phase 11, automatic and protected |
+| Break timer, repeat session, stopwatch, task editing and reordering, calendar, editing time, study sounds | Built in Phase 12 |
+| Flashcards with a self-check | Built in Phase 13 |
+| Clothes, backgrounds, animated items, trophies, trying items first | Built in Phases 8 to 10 |
+| Cloud save by hand, which can overwrite newer data | Built in Phase 11, automatic and protected |
 | Resizing and rotating items | Undecided |
 | Ads for coins and carrots | Never |
 | Happiness that falls each day | Never. Coco is not sad when the child is away |
